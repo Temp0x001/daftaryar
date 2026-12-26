@@ -27,7 +27,7 @@ const back='<a class="back" href="#home">خانه</a>'
 
 const results='<section id="results" hidden><b></b>'+posts.map((p,j)=>item(j).replace('<a ',()=>'<a data-content="'+encodeURIComponent(p.frontmatter.title+p.rawContent()+cats[data[j][0]])+'" ')).join('')+'</section>'
 const home='<section class="hero"><div class="intro"><div class="tag">دفتریار برای معاونان اجرایی مدارس</div><h1>کارهای مدرسه، <em>ساده‌تر</em></h1><p>ابزارها، چک‌لیست‌ها و تجربه‌هایی برای کارهای روزمرهٔ مدرسه</p>'+search+'<div class="quick">دسترسی سریع<a href="#p4">دفتر آمار</a><a href="#p3">دفتر امتحانات</a><a href="#c0">سیدا</a></div></div>'+drawing+'</section>'+results+'<div class="line"><h2>بخش‌های دفتریار</h2></div><div class="grid">'+cats.map((t,j)=>'<a class="tile" href="#c'+j+'">'+icon(j)+'<div><h3>'+t+'</h3><small>'+desc[j]+'</small></div><span class="arrow">'+ic(7)+'</span></a>').join('')+'</div><div class="line"><h2>تقویم کارهای مدرسه</h2><a class="more" href="#c2">مشاهدهٔ تقویم ←</a></div>'+list([5,6,7])+'<div class="line"><h2>از دفتر مدرسه</h2></div>'+list([8,9])+'<section class="hire"><div><h3>برای مدرسه‌تان ابزار اختصاصی می‌خواهید؟</h3><p>از فرم ثبت‌نام تا گزارش ماهانه برای خانواده‌ها</p></div><a class="btn" href="#about">همکاری با من ←</a></section>'
-const category=back+'<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[i]+'</p>'+(i==2?'<div class="note">این یادآورها از تجربهٔ مدرسه آمده‌اند. تاریخ‌های قطعی هر سال را از اطلاعیه‌های همان سال بررسی کنید.</div>':i==0?'<div class="note">فعلاً فقط کاربرد ابزارها را معرفی کرده‌ایم. کدهای سیدا هنوز اضافه نشده‌اند.</div>':'')+list(data.flatMap((d,k)=>d[0]==i?[k]:[]))+'</section>'
+const category=back+'<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[i]+'</p>'+(i==2?'<div class="note">این یادآورها از تجربهٔ مدرسه آمده‌اند. تاریخ‌های قطعی هر سال را از اطلاعیه‌های همان سال بررسی کنید.</div>':i==0?'<div class="note">ابزارهای قابل اجرا با برچسب «نشانک آماده» مشخص شده‌اند.</div>':'')+list(data.flatMap((d,k)=>d[0]==i?[k]:[]))+'</section>'
 const title=data[idx]?.[1]||cats[i]||(slug?'دربارهٔ من و همکاری':'دستیار معاون اجرایی مدارس')
 const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابزارهای سیدا، تجربه‌های اجرایی و چک‌لیست‌های مدارس'
 ---
@@ -38,12 +38,13 @@ const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابز
 {idx<0?<Fragment set:html={urls(!slug?home:i>=0?category:back+about)}/>:<>
 <a class="back" href={base}>خانه</a> / <a class="back" href={link(groups[cat])}>{cats[cat]}</a>
 <article><span class="pill">{data[idx][2]}</span><h1>{title}</h1><Content/>
-{cat===0&&<div class="note">کد اجرایی این ابزار هنوز منتشر نشده است.</div>}
+{cat===0&&data[idx][2]!=='نشانک آماده'&&<div class="note">کد اجرایی این ابزار هنوز منتشر نشده است.</div>}
 {tasks&&<div id="tasks"><div class="note">این فهرست پیشنهادی است. آخرین بخشنامهٔ مربوط را هم بررسی کنید.</div><b></b><progress max={tasks.length}></progress>
 {tasks.map((t,j)=><>{j%2===0&&<h2>{['پیش از چاپ','کنترل نمونه‌ها','بازبینی نهایی'][j/2]}</h2>}<label><input type="checkbox"/>{t}</label></>)}
 <small></small><div class="line actions"><button class="btn" onclick="print()">چاپ چک‌لیست</button><button id="reset">شروع دوباره</button></div></div>}
 </article></>}
 </main><footer><a href={link('about')}>دربارهٔ من و همکاری</a>دفتریار · پروژهٔ مستقل و غیررسمی</footer>
 <script>import '../client.js'</script></body></html>
+
 
 
