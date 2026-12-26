@@ -15,7 +15,6 @@ export function GET({ site }) {
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...entries,
     '</urlset>',
-  ].join('
-');
+  ].join(String.fromCharCode(10));
   return new Response(xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
 }
