@@ -22,6 +22,11 @@ const cats=['ابزارهای کاربردی','راهنما و چک‌لیست',
 const icon=i=>'<span class="icon" style="background:#'+['dff4ef','e5eefc','fff1d7','f1eafb','e4f3fc','ffeae2'][i]+';color:#'+['087b70','356cb0','b9730c','7653ad','157da1','ce5937'][i]+'">'+ic(i)+'</span>'
 const item=i=>'<a class="item" href="#p'+i+'">'+icon(data[i][0])+'<div><h3>'+data[i][1]+'</h3></div><span class="pill">'+data[i][2]+'</span><span class="arrow">'+ic(7)+'</span></a>'
 const list=arr=>arr.map(item).join('')
+const softwareItem=j=>{
+ const preview=posts[j].frontmatter.preview
+ if(!preview) return item(j)
+ return '<div class="item">'+icon(data[j][0])+'<div><h3><a href="'+link(names[j])+'">'+data[j][1]+'</a></h3></div><span class="pill">'+data[j][2]+'</span><a class="btn" href="'+link(preview)+'">دیدن پیش‌نمایش</a></div>'
+}
 const search='<form role="search">'+ic(6)+'<input type="search" aria-label="جست‌وجو" placeholder="جست‌وجو در ابزارها و راهنماها…"><button class="btn">جست‌وجو</button></form>'
 const back='<a class="back" href="#home">خانه</a>'
 
@@ -30,7 +35,7 @@ const home='<section class="hero"><div class="intro"><div class="tag">دفتری
 const categoryEntries=data.flatMap((entry,index)=>entry[0]===i?[index]:[])
 const readyTools=categoryEntries.filter(index=>['نشانک آماده','ابزار آماده'].includes(data[index][2]))
 const plannedTools=categoryEntries.filter(index=>!readyTools.includes(index))
-const category=back+'<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[i]+'</p>'+(i==2?'<div class="note">این یادآورها از تجربهٔ مدرسه آمده‌اند. تاریخ‌های قطعی هر سال را از اطلاعیه‌های همان سال بررسی کنید.</div>':'')+(i===0?'<h2 style="font-size:18px;margin-top:18px">ابزارهای آماده</h2>'+list(readyTools)+'<h2 style="font-size:18px;margin-top:22px">معرفی ابزارهای پیشنهادی</h2>'+list(plannedTools):list(categoryEntries))+'</section>'
+const category=back+'<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[i]+'</p>'+(i==2?'<div class="note">این یادآورها از تجربهٔ مدرسه آمده‌اند. تاریخ‌های قطعی هر سال را از اطلاعیه‌های همان سال بررسی کنید.</div>':'')+(i===0?'<h2 style="font-size:18px;margin-top:18px">ابزارهای آماده</h2>'+list(readyTools)+'<h2 style="font-size:18px;margin-top:22px">معرفی ابزارهای پیشنهادی</h2>'+list(plannedTools):i===4?categoryEntries.map(softwareItem).join(''):list(categoryEntries))+'</section>'
 const title=data[idx]?.[1]||cats[i]||(slug?'دربارهٔ من و همکاری':'دستیار معاون اجرایی مدارس')
 const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابزارهای سیدا، تجربه‌های اجرایی و چک‌لیست‌های مدارس'
 ---
