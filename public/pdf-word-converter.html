@@ -66,8 +66,8 @@ button:disabled{opacity:.55;cursor:default}
     <small>اگر متن فارسی در Word وارونه بود، حالت دیگر را انتخاب و دوباره تبدیل کنید.</small>
   </div>
   <div id="ocr-choice" class="field">
-    <label><input id="ocr" type="checkbox" checked> تشخیص متن صفحه‌های اسکن‌شده (OCR)</label>
-    <small>برای اسکن‌های فارسی و انگلیسی. بازبینی متن تشخیص‌داده‌شده، به‌ویژه در اسکن کم‌کیفیت، لازم است.</small>
+    <label><input id="ocr" type="checkbox" checked> خواندن صفحه‌های اسکن‌شده از روی تصویر (OCR)</label>
+    <small>برای اسکن فارسی و انگلیسی. ابتدا لایهٔ متن بررسی می‌شود و در صورت نیاز متن از تصویر خوانده می‌شود.</small>
   </div>
   <div class="actions">
     <button id="submit" type="submit">تبدیل به Word</button>
@@ -148,7 +148,7 @@ function cleanText(text) {
     .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, '');
 }
 
-function extractLines(items, fixOrder) {
+function extractLines(items, fixOrder, wordLayer = false) {
   const lines = [];
   let fragments = [];
   let previous;
@@ -174,7 +174,7 @@ function extractLines(items, fixOrder) {
       if (index && line && !/\s$/.test(line) && !/^\s/.test(item.str)) {
         const [left, right] = [item, fragments[index - 1]].sort((a, b) => a.transform[4] - b.transform[4]);
         const gap = right.transform[4] - left.transform[4] - left.width;
-        if (gap > Math.max(1.2, Math.min(item.height, fragments[index - 1].height) * 0.15)) line += ' ';
+        if (wordLayer || gap > Math.max(1.2, Math.min(item.height, fragments[index - 1].height) * 0.15)) line += ' ';
       }
       line += item.str;
     }
@@ -191,7 +191,7 @@ function extractLines(items, fixOrder) {
       fragments.push(item);
       previous = item;
     }
-    if (item.hasEOL) flush();
+    if (item.hasEOL && !wordLayer) flush();
   }
   flush();
   return lines;
@@ -209,6 +209,61 @@ function textParagraph(line, docx, pageBreakBefore = false) {
     pageBreakBefore,
     spacing: { after: 100 },
   });
+}
+
+const segmenter = new Intl.Segmenter('fa', { granularity: 'grapheme' });
+const reliableWords = new Set([
+  'بانک', 'مرکزی', 'جمهوری', 'اسلامی', 'ایران', 'معاونت', 'تنظیم', 'نظارت',
+  'مدیریت', 'دستورالعمل', 'فعالیت', 'تأسیس', 'تاسیس', 'صندوق', 'الحسنه',
+  'بسمه', 'تعالی', 'اجرایی', 'استناد', 'ماده', 'قانون', 'برای', 'تعریف', 'شده',
+  'حقوقی', 'آموزش', 'دانش', 'مدرسه', 'شماره', 'تاریخ', 'است', 'شود', 'بند',
+]);
+
+function reversePersianWord(value) {
+  return value.split(/([a-z0-9۰-۹٠-٩]+(?:[./:-][a-z0-9۰-۹٠-٩]+)*)/gi)
+    .map((part, index) => index % 2 ? part :
+      Array.from(segmenter.segment(part), cluster => cluster.segment).reverse().join(''))
+    .reverse().join('');
+}
+
+function repairedHiddenWords(items) {
+  let normal = 0;
+  let reversed = 0;
+  const repaired = items.map(item => {
+    if (item.dir !== 'rtl' || !item.str) return item;
+    const candidate = cleanText(item.str);
+    const corrected = reversePersianWord(candidate);
+    for (const word of candidate.match(/\p{Script=Arabic}+/gu) || []) {
+      if (reliableWords.has(word)) normal++;
+      if (reliableWords.has(reversePersianWord(word))) reversed++;
+    }
+    return { ...item, str: corrected };
+  });
+
+  // Evidence from several words is needed before changing a hidden layer.
+  if (reversed >= 5 && reversed >= normal * 3) return repaired;
+  if (normal >= 5 && normal >= reversed * 3) return items;
+  return null;
+}
+
+async function hasOnlyInvisibleText(page, ops) {
+  const { fnArray, argsArray } = await page.getOperatorList();
+  const savedModes = [];
+  let mode = 0;
+  let invisible = false;
+
+  for (const [index, operator] of fnArray.entries()) {
+    if (operator === ops.save || operator === ops.paintFormXObjectBegin) savedModes.push(mode);
+    else if (operator === ops.restore || operator === ops.paintFormXObjectEnd) mode = savedModes.pop() ?? mode;
+    else if (operator === ops.setTextRenderingMode) mode = argsArray[index][0];
+    else if (operator === ops.showText || operator === ops.showSpacedText ||
+             operator === ops.nextLineShowText || operator === ops.nextLineSetSpacingShowText) {
+      if (mode !== 3 && mode !== 7) return false;
+      invisible = true;
+    }
+  }
+
+  return invisible;
 }
 
 async function renderPage(page, forOcr) {
@@ -288,7 +343,12 @@ form.addEventListener('submit', async event => {
           sections.push(await imageSection(page, docx));
           continue;
         }
-        let lines = extractLines((await page.getTextContent()).items, reverse);
+        const { items } = await page.getTextContent();
+        let lines = extractLines(items, reverse);
+        if (useOcr && lines.length && await hasOnlyInvisibleText(page, pdfjs.OPS)) {
+          const repaired = repairedHiddenWords(items);
+          lines = repaired ? extractLines(repaired, false, true) : [];
+        }
         if (!lines.length && useOcr && !ocrUnavailable) {
           try {
             status.textContent = 'تشخیص متن ' + progress + '…';
@@ -323,7 +383,7 @@ form.addEventListener('submit', async event => {
       status.textContent = '';
       message(ocrUnavailable
         ? 'تشخیص متن بارگیری یا اجرا نشد. دوباره امتحان کنید یا خروجی تصویری را انتخاب کنید.'
-        : 'متن قابل استخراج پیدا نشد. تشخیص متن را فعال کنید یا خروجی تصویری را انتخاب کنید.');
+        : 'متن قابل استخراج پیدا نشد. در صورت غیرفعال بودن تشخیص متن، آن را فعال کنید. خروجی تصویری هم در دسترس است.');
       return;
     }
     if (!images) sections.push({ children: paragraphs });
@@ -446,4 +506,5 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 --></html>
+
 
