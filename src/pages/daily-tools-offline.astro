@@ -1,0 +1,28 @@
+---
+import DailyTools from '../components/DailyTools.astro'
+---
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>تاریخ و ابزارهای متن | دفتریار</title>
+    <style is:inline>
+      body { margin: 0; background: #fafbf9; color: #17354a; font: 16px/1.9 Tahoma, Arial, sans-serif; }
+      main { width: min(94%, 760px); margin: 28px auto; }
+      header { margin: 0 0 18px; }
+      header p { margin: 0; color: #086b63; font-weight: bold; }
+      h1 { margin: 0; font-size: clamp(24px, 5vw, 36px); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p>دفتریار</p>
+        <h1>تاریخ و ابزارهای متن</h1>
+      </header>
+      <DailyTools />
+    </main>
+  </body>
+</html>

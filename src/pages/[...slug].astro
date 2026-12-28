@@ -2,6 +2,7 @@
 import '../style.css'
 import drawing from '../illustration.svg?raw'
 import about from '../about.html?raw'
+import DailyTools from '../components/DailyTools.astro'
 export function getStaticPaths(){
  const posts=Object.keys(import.meta.glob('../posts/*.md')).map(x=>x.split('/').pop().slice(0,-3))
  return [undefined,'about','tools','guides','calendar','stories','software','ideas',...posts].map(slug=>({params:{slug}}))
@@ -46,6 +47,7 @@ const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابز
 {idx<0?<Fragment set:html={urls(!slug?home:i>=0?category:back+about)}/>:<>
 <a class="back" href={base}>خانه</a> / <a class="back" href={link(groups[cat])}>{cats[cat]}</a>
 <article><span class="pill">{data[idx][2]}</span><h1>{title}</h1><Content/>
+{slug==='daily-tools'&&<DailyTools downloadUrl={link('daily-tools-offline')}/>}
 {cat===0&&!['نشانک آماده','ابزار آماده'].includes(data[idx][2])&&<div class="note">کد اجرایی این ابزار هنوز منتشر نشده است.</div>}
 {tasks&&<div id="tasks"><div class="note">این فهرست پیشنهادی است. آخرین بخشنامهٔ مربوط را هم بررسی کنید.</div><b></b><progress max={tasks.length}></progress>
 {tasks.map((t,j)=><>{j%2===0&&<h2>{['پیش از چاپ','کنترل نمونه‌ها','بازبینی نهایی'][j/2]}</h2>}<label><input type="checkbox"/>{t}</label></>)}

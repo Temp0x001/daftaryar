@@ -1,0 +1,178 @@
+---
+const { downloadUrl } = Astro.props
+---
+<div class="daily-tools" id="daily-tools">
+  {downloadUrl && <div class="daily-download">
+    <a class="daily-button" href={downloadUrl} download="daftaryar-daily-tools.html">دانلود نسخهٔ آفلاین</a>
+    <small>فایل HTML دانلودشده را در مرورگر باز کنید.</small>
+  </div>}
+
+  <noscript><p>برای اجرای ابزارها، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+
+  <section class="daily-card daily-today" aria-labelledby="daily-today-heading">
+    <div>
+      <h2 id="daily-today-heading">تاریخ شمسی امروز</h2>
+      <p class="daily-date-long" id="daily-date-long"></p>
+      <small>به وقت ایران</small>
+    </div>
+    <div>
+      <input id="daily-date-number" dir="ltr" aria-label="تاریخ شمسی عددی" readonly />
+      <button class="daily-button" type="button" data-copy="daily-date-number" disabled>کپی تاریخ</button>
+    </div>
+    <small class="daily-feedback" role="status"></small>
+  </section>
+
+  <section class="daily-card" aria-labelledby="daily-digits-heading">
+    <h2 id="daily-digits-heading">تبدیل ارقام فارسی و انگلیسی</h2>
+    <label for="daily-digits-input">متن یا عدد</label>
+    <div dir="ltr"><textarea id="daily-digits-input" dir="auto" rows="2"></textarea></div>
+    <fieldset>
+      <legend>ارقام خروجی</legend>
+      <label><input type="radio" name="daily-digits-target" value="fa" checked /> فارسی</label>
+      <label><input type="radio" name="daily-digits-target" value="en" /> انگلیسی</label>
+    </fieldset>
+    <label for="daily-digits-result">نتیجهٔ تبدیل</label>
+    <div dir="ltr"><textarea id="daily-digits-result" dir="auto" rows="2" readonly></textarea></div>
+    <button class="daily-button" type="button" data-copy="daily-digits-result" disabled>کپی نتیجه</button>
+    <small class="daily-feedback" role="status"></small>
+  </section>
+
+  <section class="daily-card" aria-labelledby="daily-reverse-heading">
+    <h2 id="daily-reverse-heading">معکوس کردن ترتیب بخش‌های متن</h2>
+    <p>مثلاً با جداکنندهٔ <bdi dir="ltr">/</bdi>، عبارت <bdi dir="ltr">1405/10/07</bdi> به <bdi dir="ltr">07/10/1405</bdi> تبدیل می‌شود.</p>
+    <div class="daily-reverse-fields">
+      <div>
+        <label for="daily-reverse-input">رشتهٔ ورودی</label>
+        <div dir="ltr"><textarea id="daily-reverse-input" dir="auto" rows="2" placeholder="1405/10/07"></textarea></div>
+      </div>
+      <div>
+        <label for="daily-separator">جداکننده</label>
+        <input id="daily-separator" type="text" dir="ltr" value="/" autocomplete="off" spellcheck="false" aria-describedby="daily-reverse-message" />
+      </div>
+    </div>
+    <small id="daily-reverse-message" role="status"></small>
+    <label for="daily-reverse-result">نتیجهٔ معکوس‌سازی</label>
+    <div dir="ltr"><textarea id="daily-reverse-result" dir="auto" rows="2" readonly></textarea></div>
+    <button class="daily-button" type="button" data-copy="daily-reverse-result" disabled>کپی نتیجه</button>
+    <small class="daily-feedback" role="status"></small>
+  </section>
+</div>
+
+<style is:inline>
+  .daily-tools { margin-top: 18px; color: #17354a; }
+  .daily-tools * { box-sizing: border-box; }
+  .daily-tools .daily-download { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
+  .daily-tools .daily-card { background: white; border: 1px solid #d5e5e0; border-radius: 16px; padding: clamp(13px, 3vw, 24px); margin-bottom: 14px; }
+  .daily-tools .daily-today { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: #eaf6f1; }
+  .daily-tools .daily-today .daily-feedback:not(:empty) { flex-basis: 100%; }
+  .daily-tools .daily-today .daily-feedback:empty,
+  .daily-tools #daily-reverse-message:empty { display: none; }
+  .daily-tools h2 { font-size: 19px; line-height: 1.5; margin: 0 0 8px; }
+  .daily-tools p { font-size: 14px; color: #465f6e; margin: 0 0 10px; }
+  .daily-tools .daily-date-long { color: #08665e; font-weight: bold; font-size: 17px; margin: 0; }
+  .daily-tools label, .daily-tools legend { font-weight: bold; font-size: 14px; }
+  .daily-tools label { display: block; cursor: default; border: 0; margin: 0 0 4px; padding: 0; }
+  .daily-tools fieldset { display: flex; flex-wrap: wrap; gap: 6px 16px; border: 0; margin: 8px 0; padding: 0; }
+  .daily-tools fieldset label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; }
+  .daily-tools input[type="radio"] { accent-color: #08796f; margin: 0; }
+  .daily-tools textarea, .daily-tools input:not([type="radio"]) {
+    display: block; width: 100%; margin: 0; padding: 8px 10px; border: 1px solid #93ada8;
+    background: white; border-radius: 8px; color: inherit; font: inherit; min-width: 0;
+  }
+  .daily-tools textarea { resize: vertical; }
+  .daily-tools textarea[readonly] { background: #f5faf8; }
+  .daily-tools #daily-date-number { width: 10ch; display: inline-block; text-align: center; }
+  .daily-tools .daily-button {
+    display: inline-block; padding: 6px 12px; border: 1px solid transparent; border-radius: 8px;
+    background: #08796f; color: white; font: inherit; font-size: 14px; font-weight: bold;
+    text-decoration: none; cursor: pointer;
+  }
+  .daily-tools button.daily-button { margin-top: 8px; }
+  .daily-tools .daily-button:hover:not(:disabled) { background: #065e56; }
+  .daily-tools .daily-button:disabled { opacity: .55; cursor: default; }
+  .daily-tools :focus-visible { outline: 2px solid #08796f; outline-offset: 3px; }
+  .daily-tools .daily-reverse-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 18%); gap: 10px; margin-bottom: 10px; }
+  .daily-tools small { display: block; color: #465f6e; font-size: 13px; }
+  .daily-tools .daily-feedback { display: inline-block; margin-inline-start: 4px; }
+  .daily-tools #daily-reverse-message { margin-bottom: 8px; }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('daily-tools')
+    const field = (id) => root.querySelector('#daily-' + id)
+    const selectors = { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tehran' }
+    const locale = 'fa-IR-u-ca-persian-nu-arabext'
+    const numericDate = new Intl.DateTimeFormat(locale, selectors)
+    const longDate = new Intl.DateTimeFormat(locale, { ...selectors, weekday: 'long', month: 'long', day: 'numeric' })
+    const digits = ['0123456789', '۰۱۲۳۴۵۶۷۸۹', '٠١٢٣٤٥٦٧٨٩']
+    const digitIndex = new Map(digits.flatMap((set) => Array.from(set, (digit, index) => [digit, index])))
+
+    function setResult(id, value) {
+      const output = field(id)
+      const card = output.closest('.daily-card')
+      if (output.value !== value) card.querySelector('.daily-feedback').textContent = ''
+      output.value = value
+      card.querySelector('[data-copy]').disabled = !value
+    }
+
+    function updateDate() {
+      const now = new Date()
+      const parts = Object.fromEntries(numericDate.formatToParts(now).map(({ type, value }) => [type, value]))
+      field('date-long').textContent = longDate.format(now)
+      setResult('date-number', [parts.year, parts.month, parts.day].join('/'))
+    }
+
+    function convertDigits() {
+      const toPersian = root.querySelector('[name="daily-digits-target"]:checked').value === 'fa'
+      const target = digits[toPersian ? 1 : 0]
+      const value = field('digits-input').value.replace(/[0-9۰-۹٠-٩]/g, (digit) => target[digitIndex.get(digit)])
+      setResult('digits-result', value)
+    }
+
+    function reverseParts() {
+      const text = field('reverse-input').value
+      const separator = field('separator').value
+      const message = field('reverse-message')
+      message.textContent = ''
+      if (!text || !separator) {
+        if (text) message.textContent = 'یک جداکننده وارد کنید.'
+        setResult('reverse-result', '')
+        return
+      }
+      if (!text.includes(separator)) message.textContent = 'جداکننده در رشته پیدا نشد.'
+      setResult('reverse-result', text.split(separator).reverse().join(separator))
+    }
+
+    root.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const output = root.querySelector('#' + button.dataset.copy)
+        const value = output.value
+        const feedback = button.closest('.daily-card').querySelector('.daily-feedback')
+        try {
+          await navigator.clipboard.writeText(value)
+          if (output.value === value) feedback.textContent = 'کپی شد.'
+        } catch {
+          if (output.value !== value) return
+          output.focus()
+          output.select()
+          let copied = false
+          try { copied = document.execCommand('copy') } catch {}
+          feedback.textContent = copied ? 'کپی شد.' : 'نتیجه انتخاب شد. آن را با فرمان کپی مرورگر بردارید.'
+        }
+      })
+    })
+
+    field('digits-input').addEventListener('input', convertDigits)
+    root.querySelectorAll('[name="daily-digits-target"]').forEach((input) => input.addEventListener('change', convertDigits))
+    field('reverse-input').addEventListener('input', reverseParts)
+    field('separator').addEventListener('input', reverseParts)
+    updateDate()
+    convertDigits()
+    reverseParts()
+    setInterval(updateDate, 60_000)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateDate()
+    })
+  })()
+</script>
