@@ -16,12 +16,12 @@ const idx=names.indexOf(slug),i=groups.indexOf(slug),cat=idx>=0?data[idx][0]:i
 const Content=posts[idx]?.Content,tasks=posts[idx]?.frontmatter.tasks
 const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/'
 const link=x=>base+(x?x+'/':'')
-const urls=html=>html.replace(/href="#(home|about|c\d+|p\d+)"/g,(_,x)=>'href="'+link(x==='home'?'':x==='about'?x:x[0]==='p'?names[+x.slice(1)]:groups[+x.slice(1)])+'"')
+const urls=html=>html.replace(/href="#(home|about|c\d+|post-[\w-]+)"/g,(_,x)=>'href="'+link(x==='home'?'':x==='about'?x:x.startsWith('post-')?x.slice(5):groups[+x.slice(1)])+'"')
 const paths=['M14 6a5 5 0 0 0-6 6L2 18l4 4 6-6a5 5 0 0 0 6-6l-4 3-3-3Z M16 3l2 2 4-4','M9 5H5v17h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15h2m4 0h2','M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15','M2 4h20v14H2zM12 18v4m-5 0h10M9 9l-3 2 3 2m6-4 3 2-3 2','M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9zM10 22h4','M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0','M15 6l-6 6 6 6']
 const ic=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
 const cats=['ابزارهای کاربردی','راهنما و چک‌لیست','تقویم اجرایی','تجربه‌های اجرایی','نرم‌افزارها','ایده‌ها و نیازها'], desc=['ابزارهای عکس، سیدا و چاپ','کنترل دفتر آمار و امتحانات','یادآوری کارهای سال تحصیلی','از ثبت‌نام تا ارتباط با اولیا','پروژه‌های مدرسه و خانواده','پیشنهادهایی برای توسعهٔ آینده']
 const icon=i=>'<span class="icon" style="background:#'+['dff4ef','e5eefc','fff1d7','f1eafb','e4f3fc','ffeae2'][i]+';color:#'+['087b70','356cb0','b9730c','7653ad','157da1','ce5937'][i]+'">'+ic(i)+'</span>'
-const item=i=>'<a class="item" href="#p'+i+'">'+icon(data[i][0])+'<div><h3>'+data[i][1]+'</h3></div><span class="pill">'+data[i][2]+'</span><span class="arrow">'+ic(7)+'</span></a>'
+const item=i=>'<a class="item" href="'+link(names[i])+'">'+icon(data[i][0])+'<div><h3>'+data[i][1]+'</h3></div><span class="pill">'+data[i][2]+'</span><span class="arrow">'+ic(7)+'</span></a>'
 const list=arr=>arr.map(item).join('')
 const softwareItem=j=>{
  const preview=posts[j].frontmatter.preview
@@ -30,11 +30,15 @@ const softwareItem=j=>{
 }
 const search='<form role="search">'+ic(6)+'<input type="search" aria-label="جست‌وجو" placeholder="جست‌وجو در ابزارها و راهنماها…"><button class="btn">جست‌وجو</button></form>'
 const results='<section id="results" hidden><b></b>'+posts.map((p,j)=>item(j).replace('<a ',()=>'<a data-content="'+encodeURIComponent(p.frontmatter.title+p.rawContent()+cats[data[j][0]])+'" ')).join('')+'</section>'
-const home='<section class="hero"><div class="intro"><div class="tag">دفتریار برای معاونان اجرایی مدارس</div><h1>کارهای مدرسه، <em>ساده‌تر</em></h1><p>ابزارها، چک‌لیست‌ها و تجربه‌هایی برای کارهای روزمرهٔ مدرسه</p>'+search+'<div class="quick">دسترسی سریع<a href="#p4">دفتر آمار</a><a href="#p3">دفتر امتحانات</a><a href="#c0">سیدا</a></div></div>'+drawing+'</section>'+results+'<div class="line"><h2>بخش‌های دفتریار</h2></div><div class="grid">'+cats.map((t,j)=>'<a class="tile" href="#c'+j+'">'+icon(j)+'<div><h3>'+t+'</h3><small>'+desc[j]+'</small></div><span class="arrow">'+ic(7)+'</span></a>').join('')+'</div><div class="line"><h2>تقویم کارهای مدرسه</h2><a class="more" href="#c2">مشاهدهٔ تقویم ←</a></div>'+list([5,6,7])+'<div class="line"><h2>از دفتر مدرسه</h2></div>'+list([8,9])+'<section class="hire"><div><h3>برای مدرسه‌تان ابزار اختصاصی می‌خواهید؟</h3><p>از فرم ثبت‌نام تا گزارش ماهانه برای خانواده‌ها</p></div><a class="btn" href="#about">همکاری با من ←</a></section>'
+const home='<section class="hero"><div class="intro"><div class="tag">دفتریار برای معاونان اجرایی مدارس</div><h1>کارهای مدرسه، <em>ساده‌تر</em></h1><p>ابزارها، چک‌لیست‌ها و تجربه‌هایی برای کارهای روزمرهٔ مدرسه</p>'+search+'<div class="quick">دسترسی سریع<a href="#post-statistics">دفتر آمار</a><a href="#post-exams">دفتر امتحانات</a><a href="#c0">سیدا</a></div></div>'+drawing+'</section>'+results+'<div class="line"><h2>بخش‌های دفتریار</h2></div><div class="grid">'+cats.map((t,j)=>'<a class="tile" href="#c'+j+'">'+icon(j)+'<div><h3>'+t+'</h3><small>'+desc[j]+'</small></div><span class="arrow">'+ic(7)+'</span></a>').join('')+'</div><div class="line"><h2>تقویم کارهای مدرسه</h2><a class="more" href="#c2">مشاهدهٔ تقویم ←</a></div>'+list([names.indexOf('guidance')])+'<div class="line"><h2>از دفتر مدرسه</h2></div>'+list(['registration','parents'].map(name=>names.indexOf(name)))+'<section class="hire"><div><h3>برای مدرسه‌تان ابزار اختصاصی می‌خواهید؟</h3><p>از فرم ثبت‌نام تا گزارش ماهانه برای خانواده‌ها</p></div><a class="btn" href="#about">همکاری با من ←</a></section>'
 const categoryEntries=data.flatMap((entry,index)=>entry[0]===i?[index]:[])
 const readyTools=categoryEntries.filter(index=>['نشانک آماده','ابزار آماده'].includes(data[index][2]))
 const plannedTools=categoryEntries.filter(index=>!readyTools.includes(index))
-const category='<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[i]+'</p>'+(i==2?'<div class="note">این یادآورها از تجربهٔ مدرسه آمده‌اند. تاریخ‌های قطعی هر سال را از اطلاعیه‌های همان سال بررسی کنید.</div>':'')+(i===0?'<h2 style="font-size:18px;margin-top:18px">ابزارهای آماده</h2>'+list(readyTools)+'<h2 style="font-size:18px;margin-top:22px">معرفی ابزارهای پیشنهادی</h2>'+list(plannedTools):i===4?categoryEntries.map(softwareItem).join(''):list(categoryEntries))+'</section>'
+const categoryNotes={
+ guides:'این چک‌لیست‌ها به‌عنوان نمونه ارائه شده‌اند. تکمیل این صفحه به مشارکت دیگران نیاز دارد.',
+ calendar:'آزمون رغبت و توانایی به‌عنوان نمونه معرفی شده است. تکمیل این صفحه به مشارکت دیگران نیاز دارد.'
+}
+const category='<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[i]+'</p>'+(categoryNotes[slug]?'<div class="note">'+categoryNotes[slug]+'</div>':'')+(i===0?'<h2 style="font-size:18px;margin-top:18px">ابزارهای آماده</h2>'+list(readyTools)+'<h2 style="font-size:18px;margin-top:22px">معرفی ابزارهای پیشنهادی</h2>'+list(plannedTools):i===4?categoryEntries.map(softwareItem).join(''):list(categoryEntries))+'</section>'
 const title=data[idx]?.[1]||cats[i]||(slug?'دربارهٔ من و همکاری':'دستیار معاون اجرایی مدارس')
 const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابزارهای سیدا، تجربه‌های اجرایی و چک‌لیست‌های مدارس'
 ---
