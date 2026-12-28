@@ -38,7 +38,7 @@ const categoryNotes={
  guides:'این چک‌لیست‌ها به‌عنوان نمونه ارائه شده‌اند. تکمیل این صفحه به مشارکت دیگران نیاز دارد.',
  calendar:'آزمون رغبت و توانایی به‌عنوان نمونه معرفی شده است. تکمیل این صفحه به مشارکت دیگران نیاز دارد.'
 }
-const category='<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[i]+'</p>'+(categoryNotes[slug]?'<div class="note">'+categoryNotes[slug]+'</div>':'')+(i===0?'<h2 style="font-size:18px;margin-top:18px">ابزارهای آماده</h2>'+list(readyTools)+'<h2 style="font-size:18px;margin-top:22px">معرفی ابزارهای پیشنهادی</h2>'+list(plannedTools):i===4?categoryEntries.map(softwareItem).join(''):list(categoryEntries))+'</section>'
+const category='<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[i]+'</p>'+(categoryNotes[slug]?'<div class="note">'+categoryNotes[slug]+'</div>':'')+(i===0?list([...readyTools,...plannedTools]):i===4?categoryEntries.map(softwareItem).join(''):list(categoryEntries))+'</section>'
 const title=data[idx]?.[1]||cats[i]||(slug?'دربارهٔ من و همکاری':'دستیار معاون اجرایی مدارس')
 const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابزارهای سیدا، تجربه‌های اجرایی و چک‌لیست‌های مدارس'
 ---
