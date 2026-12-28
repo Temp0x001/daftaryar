@@ -58,7 +58,6 @@ input[type=checkbox]{accent-color:#08796f;width:20px;height:20px;flex:none}
 label:has(:checked){color:#08796f;background:#f6faf8}
 progress{width:100%;accent-color:teal}
 .note{background:#fff7e6;padding:14px;border-radius:12px;margin:16px 0;font-size:15px}
-.back{color:teal;font-size:15px}
 footer{border-top:1px solid #dae5e4;padding:22px 0;color:#536879;font-size:14px}
 footer a{float:left}
 
@@ -93,7 +92,7 @@ h3{font-size:16px}
 article h1,.panel h1{font-size:25px}
 }
 
-@media print{header,footer,.back,button,.actions{display:none}
+@media print{header,footer,button,.actions{display:none}
 article,main{padding:0;border:0;width:100%}
 body{background:white}
 label{break-inside:avoid}
