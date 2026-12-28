@@ -38,7 +38,15 @@ const category='<section class="panel">'+icon(i)+'<h1>'+cats[i]+'</h1><p>'+desc[
 const title=data[idx]?.[1]||cats[i]||(slug?'دربارهٔ من و همکاری':'دستیار معاون اجرایی مدارس')
 const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابزارهای سیدا، تجربه‌های اجرایی و چک‌لیست‌های مدارس'
 ---
-<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} | دفتریار</title><meta name="description" content={description}/><link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/></head>
+<!DOCTYPE html><html lang="fa" dir="rtl"><head>
+<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-RSY785BSG7"></script>
+<script is:inline>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-RSY785BSG7');
+</script>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} | دفتریار</title><meta name="description" content={description}/><link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/></head>
 <body>
 <header><div class="row"><a class="logo" href={base}><svg viewBox="0 0 48 48" fill="#08796f"><path d="M3 9Q14 7 22 14V42Q14 36 3 37Z"/><path d="M26 14Q35 7 45 9V37Q35 36 26 42Z" fill="#17394d"/><path d="m9 21 4 4 6-8" stroke="white" fill="none" stroke-width="3"/><path d="M33 8v17l4-3 4 3V7Z" fill="#f3b440"/></svg>دفتریار</a><nav>{['خانه','ابزارها','چک‌لیست‌ها','تقویم','تجربه‌ها','نرم‌افزارها','ایده‌ها','همکاری با من'].map((t,j)=><a class:list={{on:j===0?!slug:j===7?slug==='about':cat===j-1}} href={link(j===7?'about':groups[j-1])}>{t}</a>)}</nav><span class="date"></span></div></header>
 <main>
