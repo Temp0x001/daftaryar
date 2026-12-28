@@ -1,4 +1,6 @@
 ---
+import { iranTimeZone } from '../iran-time.js'
+
 const { downloadUrl } = Astro.props
 ---
 <div class="daily-tools" id="daily-tools">
@@ -97,11 +99,11 @@ const { downloadUrl } = Astro.props
   .daily-tools #daily-reverse-message { margin-bottom: 8px; }
 </style>
 
-<script is:inline>
+<script define:vars={{ iranTimeZone }}>
   (() => {
     const root = document.getElementById('daily-tools')
     const field = (id) => root.querySelector('#daily-' + id)
-    const selectors = { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tehran' }
+    const selectors = { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: iranTimeZone }
     const locale = 'fa-IR-u-ca-persian-nu-arabext'
     const numericDate = new Intl.DateTimeFormat(locale, selectors)
     const longDate = new Intl.DateTimeFormat(locale, { ...selectors, weekday: 'long', month: 'long', day: 'numeric' })

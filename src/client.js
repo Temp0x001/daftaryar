@@ -1,22 +1,77 @@
+import { iranTimeZone } from './iran-time.js'
+
 document.addEventListener('click',async e=>{if(e.target.id!=='copy')return;let t=document.querySelector('textarea');try{await navigator.clipboard.writeText(t.value);e.target.textContent='کپی شد'}catch{t.select();e.target.textContent='متن را دستی کپی کنید'}})
 const num=n=>n.toLocaleString('fa-IR')
 
-document.querySelector('.date').textContent=new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(new Date())
-const normal=s=>s.replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200cٔ‌ـ]/g,'').toLowerCase()
-const form=document.querySelector('form')
-if(form){
-const field=form.querySelector('input'), results=document.querySelector('#results')
-function find(){
-results.hidden=false
-let count=0
-for(const link of results.querySelectorAll('a')){
-link.hidden=!normal(decodeURIComponent(link.dataset.content)).includes(normal(field.value))
-if(!link.hidden)count++
+const headerDate = document.querySelector('.date')
+const iranDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+  weekday: 'long', day: 'numeric', month: 'long', timeZone: iranTimeZone
+})
+function updateHeaderDate() {
+  headerDate.textContent = iranDate.format(new Date())
 }
-results.querySelector('b').textContent=count?num(count)+' نتیجه':'موردی پیدا نشد'
+updateHeaderDate()
+setInterval(updateHeaderDate, 60_000)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) updateHeaderDate()
+})
+
+const menuToggle = document.querySelector('.menu-toggle')
+const siteNav = document.querySelector('#site-nav')
+menuToggle.hidden = false
+menuToggle.addEventListener('click', () => {
+  menuToggle.setAttribute('aria-expanded', menuToggle.getAttribute('aria-expanded') === 'false')
+})
+menuToggle.closest('header').addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || menuToggle.getAttribute('aria-expanded') !== 'true' || !menuToggle.offsetWidth) return
+  menuToggle.setAttribute('aria-expanded', 'false')
+  if (siteNav.contains(document.activeElement)) menuToggle.focus()
+})
+
+function normalizeSearch(text) {
+  return text.toLowerCase()
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+    .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+    .replace(/[\p{M}\u200c\u200dـ]/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
 }
-form.onsubmit=e=>{e.preventDefault();find();results.scrollIntoView()}
-field.oninput=()=>{if(field.value)find();else results.hidden=true}
+
+const form = document.querySelector('form[role="search"]')
+if (form) {
+  const field = form.querySelector('input[type="search"]')
+  const results = document.querySelector('#results')
+  const status = document.querySelector('#search-status')
+  const entries = Array.from(results.querySelectorAll('a'), link => ({
+    link, text: normalizeSearch(link.dataset.content)
+  }))
+
+  function find() {
+    const query = normalizeSearch(field.value)
+    if (!query) {
+      results.hidden = true
+      status.textContent = ''
+      return
+    }
+
+    const terms = query.split(' ')
+    let count = 0
+    for (const { link, text } of entries) {
+      link.hidden = !terms.every(term => text.includes(term))
+      if (!link.hidden) count++
+    }
+    results.hidden = !count
+    status.textContent = count ? num(count) + ' نتیجه' : 'موردی پیدا نشد'
+  }
+
+  field.addEventListener('input', find)
+  form.addEventListener('submit', event => {
+    event.preventDefault()
+    find()
+    if (status.textContent) status.scrollIntoView()
+  })
 }
 const root=document.querySelector('#tasks')
 if(root){

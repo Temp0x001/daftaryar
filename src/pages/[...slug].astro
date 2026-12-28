@@ -3,6 +3,7 @@ import '../style.css'
 import drawing from '../illustration.svg?raw'
 import about from '../about.html?raw'
 import DailyTools from '../components/DailyTools.astro'
+import { searchText } from '../search-text.js'
 export function getStaticPaths(){
  const posts=Object.keys(import.meta.glob('../posts/*.md')).map(x=>x.split('/').pop().slice(0,-3))
  return [undefined,'about','tools','guides','calendar','stories','software','ideas',...posts].map(slug=>({params:{slug}}))
@@ -21,7 +22,8 @@ const paths=['M14 6a5 5 0 0 0-6 6L2 18l4 4 6-6a5 5 0 0 0 6-6l-4 3-3-3Z M16 3l2 2
 const ic=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
 const cats=['ابزارهای کاربردی','راهنما و چک‌لیست','تقویم اجرایی','تجربه‌های اجرایی','نرم‌افزارها','ایده‌ها و نیازها'], desc=['ابزارهای عکس، سیدا و چاپ','کنترل دفتر آمار و امتحانات','یادآوری کارهای سال تحصیلی','از ثبت‌نام تا ارتباط با اولیا','پروژه‌های مدرسه و خانواده','پیشنهادهایی برای توسعهٔ آینده']
 const icon=i=>'<span class="icon" style="background:#'+['dff4ef','e5eefc','fff1d7','f1eafb','e4f3fc','ffeae2'][i]+';color:#'+['087b70','356cb0','b9730c','7653ad','157da1','ce5937'][i]+'">'+ic(i)+'</span>'
-const item=i=>'<a class="item" href="'+link(names[i])+'">'+icon(data[i][0])+'<div><h3>'+data[i][1]+'</h3></div><span class="pill">'+data[i][2]+'</span><span class="arrow">'+ic(7)+'</span></a>'
+const itemContents=i=>icon(data[i][0])+'<div><h3>'+data[i][1]+'</h3></div><span class="pill">'+data[i][2]+'</span><span class="arrow">'+ic(7)+'</span>'
+const item=i=>'<a class="item" href="'+link(names[i])+'">'+itemContents(i)+'</a>'
 const list=arr=>arr.map(item).join('')
 const softwareItem=j=>{
  const preview=posts[j].frontmatter.preview
@@ -29,8 +31,9 @@ const softwareItem=j=>{
  return '<div class="item">'+icon(data[j][0])+'<div><h3><a href="'+link(names[j])+'">'+data[j][1]+'</a></h3></div><span class="pill">'+data[j][2]+'</span><a class="btn" href="'+link(preview)+'">دیدن پیش‌نمایش</a></div>'
 }
 const search='<form role="search">'+ic(6)+'<input type="search" aria-label="جست‌وجو" placeholder="جست‌وجو در ابزارها و راهنماها…"><button class="btn">جست‌وجو</button></form>'
-const results='<section id="results" hidden><b></b>'+posts.map((p,j)=>item(j).replace('<a ',()=>'<a data-content="'+encodeURIComponent(p.frontmatter.title+p.rawContent()+cats[data[j][0]])+'" ')).join('')+'</section>'
-const home='<section class="hero"><div class="intro"><div class="tag">دفتریار برای معاونان اجرایی مدارس</div><h1>کارهای مدرسه، <em>ساده‌تر</em></h1><p>ابزارها، چک‌لیست‌ها و تجربه‌هایی برای کارهای روزمرهٔ مدرسه</p>'+search+'<div class="quick">دسترسی سریع<a href="#post-statistics">دفتر آمار</a><a href="#post-exams">دفتر امتحانات</a><a href="#c0">سیدا</a></div></div>'+drawing+'</section>'+results+'<div class="line"><h2>بخش‌های دفتریار</h2></div><div class="grid">'+cats.map((t,j)=>'<a class="tile" href="#c'+j+'">'+icon(j)+'<div><h3>'+t+'</h3><small>'+desc[j]+'</small></div><span class="arrow">'+ic(7)+'</span></a>').join('')+'</div><div class="line"><h2>تقویم کارهای مدرسه</h2><a class="more" href="#c2">مشاهدهٔ تقویم ←</a></div>'+list([names.indexOf('guidance')])+'<div class="line"><h2>از دفتر مدرسه</h2></div>'+list(['registration','parents'].map(name=>names.indexOf(name)))+'<section class="hire"><div><h3>برای مدرسه‌تان ابزار اختصاصی می‌خواهید؟</h3><p>از فرم ثبت‌نام تا گزارش ماهانه برای خانواده‌ها</p></div><a class="btn" href="#about">همکاری با من ←</a></section>'
+const searchEntries = !slug ? await Promise.all(posts.map(post => searchText(post, cats[post.frontmatter.category]))) : []
+const homeIntro='<section class="hero"><div class="intro"><div class="tag">دفتریار برای معاونان اجرایی مدارس</div><h1>کارهای مدرسه، <em>ساده‌تر</em></h1><p>ابزارها، چک‌لیست‌ها و تجربه‌هایی برای کارهای روزمرهٔ مدرسه</p>'+search+'<div class="quick">دسترسی سریع<a href="#post-statistics">دفتر آمار</a><a href="#post-exams">دفتر امتحانات</a><a href="#c0">سیدا</a></div></div>'+drawing+'</section>'
+const homeSections='<div class="line"><h2>بخش‌های دفتریار</h2></div><div class="grid">'+cats.map((t,j)=>'<a class="tile" href="#c'+j+'">'+icon(j)+'<div><h3>'+t+'</h3><small>'+desc[j]+'</small></div><span class="arrow">'+ic(7)+'</span></a>').join('')+'</div><div class="line"><h2>تقویم کارهای مدرسه</h2><a class="more" href="#c2">مشاهدهٔ تقویم ←</a></div>'+list([names.indexOf('guidance')])+'<div class="line"><h2>از دفتر مدرسه</h2></div>'+list(['registration','parents'].map(name=>names.indexOf(name)))+'<section class="hire"><div><h3>برای مدرسه‌تان ابزار اختصاصی می‌خواهید؟</h3><p>از فرم ثبت‌نام تا گزارش ماهانه برای خانواده‌ها</p></div><a class="btn" href="#about">همکاری با من ←</a></section>'
 const categoryEntries=data.flatMap((entry,index)=>entry[0]===i?[index]:[])
 const readyTools=categoryEntries.filter(index=>['نشانک آماده','ابزار آماده'].includes(data[index][2]))
 const plannedTools=categoryEntries.filter(index=>!readyTools.includes(index))
@@ -52,9 +55,20 @@ const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابز
 </script>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{title} | دفتریار</title><meta name="description" content={description}/><link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/></head>
 <body>
-<header><div class="row"><a class="logo" href={base}><svg viewBox="0 0 48 48" fill="#08796f"><path d="M3 9Q14 7 22 14V42Q14 36 3 37Z"/><path d="M26 14Q35 7 45 9V37Q35 36 26 42Z" fill="#17394d"/><path d="m9 21 4 4 6-8" stroke="white" fill="none" stroke-width="3"/><path d="M33 8v17l4-3 4 3V7Z" fill="#f3b440"/></svg>دفتریار</a><nav>{['خانه','ابزارها','چک‌لیست‌ها','تقویم','تجربه‌ها','نرم‌افزارها','ایده‌ها','همکاری با من'].map((t,j)=><a class:list={{on:j===0?!slug:j===7?slug==='about':cat===j-1}} href={link(j===7?'about':groups[j-1])}>{t}</a>)}</nav><span class="date"></span></div></header>
+<header><div class="row"><a class="logo" href={base}><svg viewBox="0 0 48 48" fill="#08796f"><path d="M3 9Q14 7 22 14V42Q14 36 3 37Z"/><path d="M26 14Q35 7 45 9V37Q35 36 26 42Z" fill="#17394d"/><path d="m9 21 4 4 6-8" stroke="white" fill="none" stroke-width="3"/><path d="M33 8v17l4-3 4 3V7Z" fill="#f3b440"/></svg>دفتریار</a><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" hidden>منو</button><nav id="site-nav" aria-label="منوی اصلی">{['خانه','ابزارها','چک‌لیست‌ها','تقویم','تجربه‌ها','نرم‌افزارها','ایده‌ها','همکاری با من'].map((t,j)=><a class:list={{on:j===0?!slug:j===7?slug==='about':cat===j-1}} aria-current={slug===(j===7?'about':groups[j-1])?'page':undefined} href={link(j===7?'about':groups[j-1])}>{t}</a>)}</nav><span class="date"></span></div></header>
 <main>
-{idx<0?<Fragment set:html={urls(!slug?home:i>=0?category:about)}/>:
+{!slug ? <>
+  <Fragment set:html={urls(homeIntro)}/>
+  <div id="search-status" role="status"></div>
+  <section id="results" aria-label="نتایج جست‌وجو" hidden>
+    {searchEntries.map((content, index) => (
+      <a class="item" href={link(names[index])} data-content={content}>
+        <Fragment set:html={itemContents(index)}/>
+      </a>
+    ))}
+  </section>
+  <Fragment set:html={urls(homeSections)}/>
+</> : idx<0?<Fragment set:html={urls(i>=0?category:about)}/>:
 <article><span class="pill">{data[idx][2]}</span><h1>{title}</h1><Content/>
 {slug==='daily-tools'&&<DailyTools downloadUrl={link('daily-tools-offline')}/>}
 {cat===0&&!['نشانک آماده','ابزار آماده'].includes(data[idx][2])&&<div class="note">کد اجرایی این ابزار هنوز منتشر نشده است.</div>}
