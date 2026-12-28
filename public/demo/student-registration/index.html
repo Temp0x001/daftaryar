@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ثبت‌نام و پروندهٔ دانش‌آموزان | دفتریار</title>
+  <meta name="description" content="پیش‌نمایش ثبت‌نام خانواده‌ها، پیگیری اطلاعات، چاپ برگه‌های مدرسه و آماده‌سازی عکس‌ها.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="../../../software/">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#08796f" d="M3 9Q14 7 22 14V42Q14 36 3 37Z"/><path fill="#17394d" d="M26 14Q35 7 45 9V37Q35 36 26 42Z"/><path d="m9 21 4 4 6-8" stroke="white" fill="none" stroke-width="3"/><path fill="#f3b440" d="M33 8v17l4-3 4 3V7Z"/></svg>
+        <span>دفتریار</span>
+      </a>
+      <span class="top-divider"></span><span class="app-name">ثبت‌نام دانش‌آموزان</span>
+      <div class="roles" aria-label="نقش در پیش‌نمایش">
+        <button data-role="staff" aria-pressed="true">معاون اجرایی</button>
+        <button data-role="family" aria-pressed="false">خانواده</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="demo-note"><span class="demo-dot"></span><p><strong>نسخهٔ نمایشی</strong><span>فقط از دادهٔ ساختگی استفاده کنید. با تازه‌کردن صفحه، تغییرات پاک می‌شود.</span></p></div>
+    <div id="staff" class="workspace">
+      <aside class="sidebar">
+        <div class="school"><span class="school-mark" data-icon="school"></span><div><strong>مدرسهٔ نمونهٔ دفتریار</strong><small>سال تحصیلی ۱۴۰۵–۱۴۰۶</small></div></div>
+        <nav aria-label="میز کار معاون">
+          <button data-view="students" aria-current="page"><span data-icon="users"></span>پرونده‌ها</button>
+          <button data-view="followup"><span data-icon="flag"></span>پیگیری نواقص <small id="nav-count"></small></button>
+          <button data-view="reports"><span data-icon="print"></span>برگه‌های مدرسه</button>
+          <button data-view="photos"><span data-icon="photo"></span>عکس‌های پرسنلی</button>
+        </nav>
+      </aside>
+      <section id="workspace-view" class="view" aria-label="میز کار معاون اجرایی"></section>
+    </div>
+    <section id="family" class="family" hidden aria-label="فرم خانواده"></section>
+    <noscript>برای اجرای این پیش‌نمایش، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+  </main>
+  <dialog id="dialog"></dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <section id="printout" aria-hidden="true"></section>
+</body>
+</html>
