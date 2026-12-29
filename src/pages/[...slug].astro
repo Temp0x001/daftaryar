@@ -4,6 +4,7 @@ import drawing from '../illustration.svg?raw'
 import about from '../about.html?raw'
 import DailyTools from '../components/DailyTools.astro'
 import MciInternetBookmark from '../components/MciInternetBookmark.astro'
+import SidaReportPhotoBookmark from '../components/SidaReportPhotoBookmark.astro'
 import ReadingTracker from '../components/ReadingTracker.astro'
 import { searchText } from '../search-text.js'
 export function getStaticPaths(){
@@ -74,6 +75,7 @@ const description=posts[idx]?.rawContent().trim().slice(0,155)||desc[i]||'ابز
 <article><span class="pill">{data[idx][2]}</span><h1>{title}</h1><Content/>
 {slug==='daily-tools'&&<DailyTools downloadUrl={link('daily-tools-offline')}/>}
 {slug==='mci-internet-packages'&&<MciInternetBookmark/>}
+{slug==='sida-report-photo'&&<SidaReportPhotoBookmark/>}
 {slug==='reading-tracker'&&<ReadingTracker src={base+'reading-tracker.html'}/>}
 {cat===0&&!['نشانک آماده','ابزار آماده'].includes(data[idx][2])&&<div class="note">کد اجرایی این ابزار هنوز منتشر نشده است.</div>}
 {tasks&&<div id="tasks"><div class="note">این فهرست پیشنهادی است. آخرین بخشنامهٔ مربوط را هم بررسی کنید.</div><b></b><progress max={tasks.length}></progress>

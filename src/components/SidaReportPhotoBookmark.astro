@@ -1,0 +1,38 @@
+---
+import source from '../bookmarks/sida-report-photo.js?raw'
+
+const bookmark = 'javascript:' + encodeURIComponent(source.trim()).replace(/'/g, '%27')
+---
+
+<h2>نصب نشانک در مرورگر</h2>
+<p>در Chrome یا Edge با <kbd dir="ltr">Ctrl+Shift+B</kbd> نوار نشانک‌ها را نمایش دهید و این دکمه را به نوار بکشید.</p>
+<a class="btn" href={bookmark}>تغییر عکس کارنامهٔ سیدا</a>
+<details>
+  <summary>نصب دستی نشانک</summary>
+  <p>آدرس زیر را کپی کنید و در فیلد URL یک نشانک جدید بچسبانید.</p>
+  <label for="sida-report-photo-bookmark">آدرس نشانک</label>
+  <textarea id="sida-report-photo-bookmark" readonly dir="ltr" rows="3" spellcheck="false">{bookmark}</textarea>
+  <button type="button" class="btn" id="copy">کپی آدرس نشانک</button>
+</details>
+
+<h2>استفاده در سیدا</h2>
+<ol>
+  <li>در بخش «دفتر نتایج ارزشیابی»، سال تحصیلی و دانش‌آموزان را انتخاب کنید و پیش‌نمایش چاپ کارنامه‌های متوسطهٔ اول را باز کنید.</li>
+  <li>روی نشانک ذخیره‌شده کلیک کنید، کد ملی ۱۰ رقمی و فایل عکس همان دانش‌آموز را وارد کنید و «جایگزینی عکس» را بزنید.</li>
+  <li>عکس را در سربرگ کارنامه بررسی کنید و دکمهٔ «پرینت» سیدا را بزنید. برای دانش‌آموز دیگری که در همان پیش‌نمایش است، نشانک را دوباره اجرا کنید.</li>
+</ol>
+<p>فایل عکس و کد ملی فقط در مرورگر پردازش می‌شوند. با بازخوانی صفحه یا باز کردن دوبارهٔ پیش‌نمایش، عکس ثبت‌شده در سیدا دوباره نمایش داده می‌شود.</p>
+
+<style>
+  details { margin-top: 1rem; }
+  summary { color: #08796f; cursor: pointer; }
+  textarea {
+    display: block;
+    width: 100%;
+    margin-block: .5rem;
+    padding: .5rem;
+    border: 1px solid #dfe7e7;
+    border-radius: 8px;
+    resize: vertical;
+  }
+</style>
