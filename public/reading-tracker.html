@@ -138,7 +138,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .full { grid-column: 1 / -1; }
     label { display: block; font-size: .9rem; font-weight: 700; }
     input { width: 100%; margin-block-start: .25rem; }
-    input, button {
+    input, select, button {
       color: var(--ink);
       background: var(--surface);
       border: 1px solid var(--line);
@@ -148,6 +148,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       padding: .35rem .65rem;
     }
     input[aria-invalid="true"] { border-color: var(--error); }
+    input[inputmode="numeric"] { direction: ltr; text-align: right; }
+    select { display: block; width: min(100%, 28rem); margin-block-start: .25rem; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     button { cursor: pointer; font-weight: 700; font-size: .9rem; }
     button:hover { border-color: var(--accent); }
@@ -157,6 +159,42 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .error { color: var(--error); font-size: .875rem; }
     .error:not(:empty), .hint:not(:empty) { margin-block-start: .4rem; }
     .hint { font-size: .875rem; }
+    .assessment {
+      display: flex;
+      align-items: baseline;
+      gap: .55rem;
+      border-radius: .6rem;
+      border-inline-start: .25rem solid var(--line);
+      background: var(--canvas);
+      padding: .5rem .7rem;
+    }
+    .assessment [aria-hidden] { font-weight: 800; flex: none; }
+    .assessment[data-tone="ahead"], .assessment[data-tone="complete"] {
+      background: #e8f6ee;
+      color: #15573d;
+      border-color: #3a976f;
+    }
+    .assessment[data-tone="behind"] {
+      background: #fff3da;
+      color: #714710;
+      border-color: #c58b2d;
+    }
+    #record-feedback { margin-block-start: .65rem; }
+    @media (prefers-reduced-motion: no-preference) {
+      #record-feedback[data-tone="ahead"], #record-feedback[data-tone="complete"] {
+        animation: celebrate .45s ease-out;
+      }
+      #record-feedback[data-tone="behind"] { animation: highlight-alert .5s ease-out; }
+    }
+    @keyframes celebrate {
+      0% { opacity: .35; transform: translateY(.4rem); }
+      70% { transform: translateY(-.1rem); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes highlight-alert {
+      0% { background-color: #ffde9e; transform: translateX(.2rem); }
+      100% { background-color: #fff3da; transform: translateX(0); }
+    }
     .progress-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
     .progress-label strong { color: var(--accent); }
     progress { width: 100%; height: .75rem; accent-color: var(--accent); display: block; margin-block: .4rem .8rem; }
@@ -182,6 +220,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </header>
     <noscript><p class="error">برای استفاده از ابزار، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
     <div class="layout" hidden>
+      <section class="panel" id="library-card" aria-labelledby="library-heading" hidden>
+        <h2 id="library-heading">کتاب‌های من</h2>
+        <label>انتخاب کتاب
+          <select id="book-select"></select>
+        </label>
+        <div class="actions">
+          <button type="button" id="add-book">افزودن کتاب</button>
+        </div>
+      </section>
       <section class="panel" aria-labelledby="plan-heading">
         <h2 id="plan-heading">برنامهٔ مطالعه</h2>
         <form id="plan-form" novalidate>
@@ -197,8 +244,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </label>
           </div>
           <div class="actions">
-            <button type="submit" class="primary">ذخیرهٔ برنامه</button>
-            <button type="button" id="reset" hidden>حذف برنامه</button>
+            <button type="submit" id="save-plan" class="primary">ذخیرهٔ برنامه</button>
+            <button type="button" id="cancel-add" hidden>لغو افزودن کتاب</button>
+            <button type="button" id="reset" hidden>حذف کتاب</button>
           </div>
           <p id="plan-error" class="error" role="alert"></p>
         </form>
@@ -210,11 +258,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <strong id="percent"></strong>
         </div>
         <progress id="progress-bar" aria-label="صفحات خوانده‌شده"></progress>
-        <p id="assessment"></p>
+        <p id="assessment" class="assessment"><span aria-hidden="true"></span><span></span></p>
         <p id="projection" class="hint"></p>
         <dl>
           <div><dt>میانگین برنامه</dt><dd id="daily-goal"></dd></div>
-          <div><dt>هدف تا پایان روز ثبت‌شده</dt><dd id="target"></dd></div>
+          <div><dt id="target-label">صفحات مورد انتظار تا پایان روز</dt><dd id="target"></dd></div>
           <div><dt>صفحات باقی‌مانده</dt><dd id="remaining"></dd></div>
           <div><dt>برای رسیدن به مهلت</dt><dd id="catchup"></dd></div>
         </dl>
@@ -236,6 +284,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </div>
           <p id="progress-error" class="error" role="alert"></p>
         </form>
+        <div role="status" aria-atomic="true">
+          <p id="record-feedback" class="assessment" hidden><span aria-hidden="true"></span><span></span></p>
+        </div>
       </section>
       <section class="panel" id="history-card" aria-labelledby="history-heading" hidden>
         <h2 id="history-heading" tabindex="-1">تاریخچهٔ مطالعه</h2>
@@ -247,7 +298,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </section>
     </div>
     <footer hidden>
-      <p>برنامه و تاریخچه در همین مرورگر ذخیره می‌شوند. برای انتقال به دستگاه دیگر یا نسخهٔ آفلاین، از فایل پشتیبان استفاده کنید.</p>
+      <p>کتاب‌ها و تاریخچهٔ هر کتاب در همین مرورگر ذخیره می‌شوند. برای انتقال همهٔ کتاب‌ها به نسخهٔ آفلاین یا دستگاه دیگر، فایل پشتیبان بگیرید.</p>
       <div class="actions">
         <button type="button" id="export" hidden>دانلود پشتیبان</button>
         <button type="button" id="import">بازیابی پشتیبان</button>
@@ -269,10 +320,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const planForm = byId('plan-form');
     const progressForm = byId('progress-form');
     const backupInput = byId('backup');
-    let plan = null;
+    let library = { books: [], selected: -1 };
+    let addingBook = false;
     let editingDay = null;
     let needsMigration = false;
     if (location.hash === '#embedded') document.documentElement.dataset.embedded = '';
+
+    function activePlan() {
+      return addingBook ? null : library.books[library.selected] ?? null;
+    }
+
+    function persianDigits(value) {
+      return String(value).replace(/[0-9٠-٩]/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit.charCodeAt(0) & 15]);
+    }
+
+    document.querySelectorAll('input[inputmode="numeric"]').forEach(input => {
+      input.addEventListener('input', () => {
+        const localized = persianDigits(input.value);
+        if (localized === input.value) return;
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const direction = input.selectionDirection;
+        input.value = localized;
+        input.setSelectionRange(start, end, direction);
+      });
+    });
 
     function parseInteger(text) {
       const latin = text.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
@@ -304,15 +376,32 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return { title, pages, days, entries };
     }
 
-    function restorePlan() {
+    function libraryFromPlan(plan) {
+      return plan ? { books: [plan], selected: 0 } : { books: [], selected: -1 };
+    }
+
+    function normalizeLibrary(value) {
+      if (!Array.isArray(value?.books)) return null;
+      const books = value.books.map(book => normalizePlan(book));
+      const selected = value.selected;
+      if (books.some(book => !book)) return null;
+      if (books.length ? !within(selected, 0, books.length - 1) : selected !== -1) return null;
+      return { books, selected };
+    }
+
+    function restoreLibrary() {
       const stored = localStorage.getItem(storageKey);
       if (stored !== null) {
         const value = JSON.parse(stored);
-        if (value === null) return null;
-        const restored = normalizePlan(value, true);
-        if (restored) {
-          needsMigration = !Array.isArray(value.entries);
-          return restored;
+        if (Array.isArray(value?.books)) {
+          const restored = normalizeLibrary(value);
+          if (restored) return restored;
+        } else {
+          const restored = normalizePlan(value, true);
+          if (restored || value === null) {
+            needsMigration = true;
+            return libraryFromPlan(restored);
+          }
         }
         throw new Error('Invalid saved plan');
       }
@@ -323,12 +412,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       };
       const restored = normalizePlan(legacy);
       needsMigration = Boolean(restored);
-      return restored;
+      return libraryFromPlan(restored);
     }
 
     function persist() {
       try {
-        localStorage.setItem(storageKey, JSON.stringify(plan));
+        localStorage.setItem(storageKey, JSON.stringify(library));
         byId('storage-warning').textContent = '';
       } catch {
         byId('storage-warning').textContent = 'مرورگر اجازهٔ ذخیره نمی‌دهد. برای نگه‌داشتن پیشرفت، فایل پشتیبان بگیرید.';
@@ -348,25 +437,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
 
     function syncFields() {
+      const plan = activePlan();
       byId('title').value = plan?.title ?? '';
-      byId('pages').value = plan?.pages ?? '';
-      byId('days').value = plan?.days ?? '';
+      byId('pages').value = persianDigits(plan?.pages ?? '');
+      byId('days').value = persianDigits(plan?.days ?? '');
       setEditing(null);
     }
 
     function setEditing(entry) {
       editingDay = entry?.day ?? null;
       resetErrors(progressForm, 'progress-error');
+      const plan = activePlan();
       const latest = plan?.entries.at(-1);
       const nextDay = Math.min(maxDays, (latest?.day ?? 0) + 1);
-      byId('day').value = entry?.day ?? (plan ? nextDay : '');
-      byId('read').value = entry?.read ?? latest?.read ?? (plan ? 0 : '');
+      byId('day').value = persianDigits(entry?.day ?? (plan ? nextDay : ''));
+      byId('read').value = persianDigits(entry?.read ?? latest?.read ?? (plan ? 0 : ''));
       byId('record-heading').textContent = entry ? `ویرایش پیشرفت روز ${number(entry.day)}` : 'ثبت پیشرفت';
       byId('save-progress').textContent = entry ? 'ذخیرهٔ ویرایش' : 'ثبت پیشرفت';
       byId('cancel-edit').hidden = !entry;
     }
 
-    function renderHistory() {
+    function refreshBookView() {
+      resetErrors(planForm, 'plan-error');
+      byId('record-feedback').hidden = true;
+      byId('notice').textContent = '';
+      syncFields();
+      render();
+    }
+
+    function renderLibrary() {
+      const select = byId('book-select');
+      const options = library.books.map((book, index) =>
+        new Option(book.title || `کتاب بدون نام ${number(index + 1)}`, String(index))
+      );
+      if (addingBook) options.unshift(new Option('کتاب جدید', '', false, true));
+      select.replaceChildren(...options);
+      select.value = addingBook ? '' : String(library.selected);
+      byId('library-card').hidden = library.books.length === 0;
+      byId('add-book').disabled = addingBook;
+      byId('cancel-add').hidden = !addingBook;
+      byId('export').hidden = library.books.length === 0;
+    }
+
+    function renderHistory(plan) {
       const list = byId('history-rows');
       const rows = [...plan.entries].reverse().map(entry => {
         const row = document.createElement('tr');
@@ -378,6 +491,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         button.dataset.day = String(entry.day);
         button.setAttribute('aria-label', `ویرایش پیشرفت روز ${number(entry.day)}`);
         button.addEventListener('click', () => {
+          byId('record-feedback').hidden = true;
           setEditing(entry);
           byId('day').focus();
         });
@@ -389,18 +503,42 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       byId('history-empty').hidden = rows.length > 0;
     }
 
+    function expectedPages(plan, day) {
+      return Math.ceil(plan.pages * Math.min(day, plan.days) / plan.days);
+    }
+
+    function readingStatus(plan, day, read) {
+      if (!day) return { tone: 'neutral', message: 'شمارهٔ روز و تعداد صفحاتی را که تا پایان آن روز خوانده‌اید ثبت کنید.' };
+      if (read === plan.pages) return { tone: 'complete', message: 'آفرین! مطالعهٔ کتاب کامل شد.' };
+      const difference = read - expectedPages(plan, day);
+      if (difference > 0) return { tone: 'ahead', message: `آفرین! ${number(difference)} صفحه جلوتر از برنامه‌اید.` };
+      if (difference < 0) return { tone: 'behind', message: `نیاز به جبران: ${number(-difference)} صفحه از هدف عقب هستید.` };
+      return { tone: 'neutral', message: 'مطابق برنامه پیش می‌روید.' };
+    }
+
+    function showAssessment(id, { tone, message }, prefix = '') {
+      const banner = byId(id);
+      const symbols = { ahead: '✦', complete: '✓', behind: '!', neutral: '' };
+      banner.dataset.tone = tone;
+      banner.firstElementChild.textContent = symbols[tone];
+      banner.firstElementChild.hidden = !symbols[tone];
+      banner.lastElementChild.textContent = prefix + message;
+    }
+
     function render() {
-      for (const id of ['progress-card', 'record-card', 'history-card', 'reset', 'export']) {
+      renderLibrary();
+      const plan = activePlan();
+      byId('plan-heading').textContent = plan ? 'برنامهٔ مطالعه' : 'افزودن کتاب';
+      byId('save-plan').textContent = plan ? 'ذخیرهٔ برنامه' : 'افزودن کتاب به فهرست';
+      for (const id of ['progress-card', 'record-card', 'history-card', 'reset']) {
         byId(id).hidden = !plan;
       }
       if (!plan) return;
-      renderHistory();
+      renderHistory(plan);
       const { title, pages, days, entries } = plan;
       const { day, read } = entries.at(-1) ?? { day: 0, read: 0 };
       const left = pages - read;
       const daysLeft = Math.max(0, days - day);
-      const target = Math.ceil(pages * Math.min(day, days) / days);
-      const difference = read - target;
       const percent = read === pages ? 100 : Math.min(99, Math.floor(read * 100 / pages));
       const progress = byId('progress-bar');
       progress.max = pages;
@@ -409,17 +547,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       byId('page-count').textContent = `${number(read)} از ${number(pages)} صفحه`;
       byId('percent').textContent = `${number(percent)}٪`;
       byId('daily-goal').textContent = pageRate(pages / days);
-      byId('target').textContent = day ? `${number(target)} صفحه` : '—';
+      byId('target-label').textContent = day
+        ? `تعداد صفحاتی که باید تا پایان روز ${number(day)} خوانده باشید`
+        : 'صفحات مورد انتظار (پس از ثبت پیشرفت)';
+      byId('target').textContent = day ? `${number(expectedPages(plan, day))} صفحه` : '—';
       byId('remaining').textContent = `${number(left)} صفحه`;
       byId('catchup').textContent = !left ? 'کامل شد' : daysLeft ? pageRate(Math.ceil(left / daysLeft)) : 'مهلت به پایان رسیده';
-      let assessment = 'شمارهٔ روز و تعداد صفحاتی را که تا پایان آن روز خوانده‌اید ثبت کنید.';
       let projection = '';
-      if (!left) {
-        assessment = 'مطالعهٔ کتاب کامل شد.';
-      } else if (day) {
-        if (difference > 0) assessment = `${number(difference)} صفحه جلوتر از برنامه‌اید.`;
-        else if (difference < 0) assessment = `${number(-difference)} صفحه از هدف عقب هستید.`;
-        else assessment = 'مطابق برنامه پیش می‌روید.';
+      if (left && day) {
         if (read) {
           const pace = read / day;
           const projectedDays = Math.ceil(pages * day / read);
@@ -431,20 +566,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           projection = 'برآورد زمان پایان پس از ثبت اولین صفحه نمایش داده می‌شود.';
         }
       }
-      byId('assessment').textContent = assessment;
+      showAssessment('assessment', readingStatus(plan, day, read));
       byId('projection').textContent = projection;
     }
 
     function commit(message) {
       persist();
-      syncFields();
-      render();
+      refreshBookView();
       byId('notice').textContent = message;
     }
+
+    byId('book-select').addEventListener('change', event => {
+      library.selected = Number(event.target.value);
+      addingBook = false;
+      persist();
+      refreshBookView();
+    });
+
+    byId('add-book').addEventListener('click', () => {
+      addingBook = true;
+      refreshBookView();
+      byId('title').focus();
+    });
+
+    byId('cancel-add').addEventListener('click', () => {
+      addingBook = false;
+      refreshBookView();
+      byId('add-book').focus();
+    });
 
     planForm.addEventListener('submit', event => {
       event.preventDefault();
       resetErrors(planForm, 'plan-error');
+      const plan = activePlan();
       const pages = parseInteger(byId('pages').value);
       const days = parseInteger(byId('days').value);
       const minimum = Math.max(1, plan?.entries.at(-1)?.read ?? 0);
@@ -456,16 +610,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         inputError('days', 'plan-error', `مهلت باید عددی صحیح بین ۱ و ${number(maxDays)} روز باشد.`);
         return;
       }
-      const isNew = !plan;
       const title = byId('title').value.trim();
-      plan = { title, pages, days, entries: plan?.entries ?? [] };
-      commit('برنامه ثبت شد.');
-      if (isNew) byId('progress-heading').focus();
+      const updated = { title, pages, days, entries: plan?.entries ?? [] };
+      if (plan) {
+        library.books[library.selected] = updated;
+      } else {
+        library.selected = library.books.push(updated) - 1;
+        addingBook = false;
+      }
+      commit(plan ? 'برنامه ثبت شد.' : 'کتاب اضافه شد.');
+      if (!plan) byId('progress-heading').focus();
     });
 
     progressForm.addEventListener('submit', event => {
       event.preventDefault();
+      const plan = activePlan();
       if (!plan) return;
+      const feedback = byId('record-feedback');
+      feedback.hidden = true;
       resetErrors(progressForm, 'progress-error');
       const day = parseInteger(byId('day').value);
       const read = parseInteger(byId('read').value);
@@ -492,29 +654,37 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       const wasEditing = editingDay !== null;
       otherEntries.splice(insertionIndex, 0, { day, read });
-      plan = { ...plan, entries: otherEntries };
-      commit(wasEditing ? `ویرایش روز ${number(day)} ذخیره شد.` : `پیشرفت روز ${number(day)} ثبت شد.`);
-      if (wasEditing) byId('history-rows').querySelector(`button[data-day="${day}"]`)?.focus();
+      library.books[library.selected] = { ...plan, entries: otherEntries };
+      persist();
+      refreshBookView();
+      const prefix = wasEditing ? `ویرایش روز ${number(day)} ذخیره شد. ` : `پیشرفت روز ${number(day)} ثبت شد. `;
+      showAssessment('record-feedback', readingStatus(plan, day, read), prefix);
+      // Reflow restarts the motion when two consecutive records have the same status.
+      void feedback.offsetWidth;
+      feedback.hidden = false;
     });
 
     byId('cancel-edit').addEventListener('click', () => {
       const previousDay = editingDay;
       setEditing(null);
+      byId('record-feedback').hidden = true;
       byId('history-rows').querySelector(`button[data-day="${previousDay}"]`)?.focus();
     });
 
     byId('reset').addEventListener('click', () => {
-      if (!window.confirm('برنامه و پیشرفت ثبت‌شده حذف شود؟')) return;
-      plan = null;
-      resetErrors(planForm, 'plan-error');
-      resetErrors(progressForm, 'progress-error');
-      commit('برنامه حذف شد.');
-      byId('title').focus();
+      const plan = activePlan();
+      if (!plan || !window.confirm(plan.title
+        ? `کتاب «${plan.title}» و تاریخچهٔ آن حذف شود؟`
+        : 'کتاب انتخاب‌شده و تاریخچهٔ آن حذف شود؟')) return;
+      library.books.splice(library.selected, 1);
+      library.selected = Math.min(library.selected, library.books.length - 1);
+      commit('کتاب حذف شد.');
+      byId(library.books.length ? 'book-select' : 'title').focus();
     });
 
     byId('export').addEventListener('click', () => {
-      if (!plan) return;
-      const file = new Blob([JSON.stringify({ version: 2, plan })], { type: 'application/json' });
+      if (!library.books.length) return;
+      const file = new Blob([JSON.stringify({ version: 3, library })], { type: 'application/json' });
       const url = URL.createObjectURL(file);
       const link = document.createElement('a');
       link.href = url;
@@ -532,30 +702,31 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (!file) return;
       let restored;
       try {
-        if (file.size > 1_000_000) throw new Error('Backup too large');
+        if (file.size > 20_000_000) throw new Error('Backup too large');
         const value = JSON.parse(await file.text());
-        if (value?.version !== 1 && value?.version !== 2) throw new Error('Invalid backup version');
-        restored = normalizePlan(value.plan, value.version === 1);
+        if (value?.version === 3) restored = normalizeLibrary(value.library);
+        if (value?.version === 1 || value?.version === 2) {
+          const plan = normalizePlan(value.plan, value.version === 1);
+          if (plan) restored = libraryFromPlan(plan);
+        }
         if (!restored) throw new Error('Invalid backup');
       } catch {
         byId('notice').textContent = 'این فایل پشتیبان معتبر نیست.';
         return;
       }
-      if (plan && !window.confirm('برنامهٔ موجود با برنامهٔ فایل پشتیبان جایگزین شود؟')) return;
-      plan = restored;
-      resetErrors(planForm, 'plan-error');
-      resetErrors(progressForm, 'progress-error');
+      if (library.books.length && !window.confirm('فهرست کتاب‌ها و تاریخچهٔ موجود با محتوای فایل پشتیبان جایگزین شود؟')) return;
+      library = restored;
+      addingBook = false;
       commit('پشتیبان بازیابی شد.');
     });
 
     try {
-      plan = restorePlan();
+      library = restoreLibrary();
       if (needsMigration) persist();
     } catch {
       byId('storage-warning').textContent = 'برنامهٔ ذخیره‌شده خوانده نشد. می‌توانید برنامهٔ تازه‌ای بسازید یا فایل پشتیبان را بازیابی کنید.';
     }
-    syncFields();
-    render();
+    refreshBookView();
     document.querySelector('.layout').hidden = false;
     document.querySelector('footer').hidden = false;
   </script>

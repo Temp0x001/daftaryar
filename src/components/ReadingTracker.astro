@@ -1,11 +1,12 @@
 ---
 const { src } = Astro.props
+const widgetUrl = src + '?v=3'
 ---
 <div class="reading-actions">
-  <a href={src} download="daftaryar-reading-tracker.html" class="btn">دانلود ابزار آفلاین</a>
-  <a href={src}>باز کردن در صفحهٔ جداگانه</a>
+  <a href={widgetUrl} download="daftaryar-reading-tracker.html" class="btn">دانلود ابزار آفلاین</a>
+  <a href={widgetUrl}>باز کردن در صفحهٔ جداگانه</a>
 </div>
-<iframe id="reading-tracker-frame" title="ابزار برنامه‌ریزی و پیگیری مطالعه" src={src + '#embedded'}></iframe>
+<iframe id="reading-tracker-frame" title="ابزار برنامه‌ریزی و پیگیری مطالعه" src={widgetUrl + '#embedded'}></iframe>
 
 <style>
   .reading-actions {
