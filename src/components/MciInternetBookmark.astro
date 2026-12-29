@@ -1,13 +1,16 @@
 ---
 import source from '../bookmarks/mci-internet-packages.js?raw'
+import font from '@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?inline'
 
-const bookmark = 'javascript:' + encodeURIComponent(source.trim()).replace(/'/g, '%27')
+const bookmarkSource = source.trim().replace('__VAZIRMATN_BASE64__', font.split(',')[1])
+const bookmark = 'javascript:' + encodeURIComponent(bookmarkSource).replace(/'/g, '%27')
 const packagesUrl = 'https://my.mci.ir/panel/packages/list/suggestion?filter=hamrahi_internet_fandom_filter'
 ---
 
 <h2>نصب نشانک در مرورگر</h2>
 <p>در Chrome یا Edge با <kbd dir="ltr">Ctrl+Shift+B</kbd> نوار نشانک‌ها را نمایش دهید و این دکمه را به نوار بکشید.</p>
 <a class="btn" href={bookmark}>بسته‌های به‌صرفهٔ همراه اول</a>
+<p>اگر نسخهٔ قبلی را ذخیره کرده‌اید، آن را با این نسخه جایگزین کنید.</p>
 <details>
   <summary>نصب دستی نشانک</summary>
   <p>آدرس زیر را کپی کنید و در فیلد URL یک نشانک جدید بچسبانید.</p>
@@ -21,6 +24,7 @@ const packagesUrl = 'https://my.mci.ir/panel/packages/list/suggestion?filter=ham
   <li>وارد <a href={packagesUrl}>همراه‌من</a> شوید و فهرست خرید بسته‌های اینترنت را باز کنید.</li>
   <li>پس از نمایش بسته‌ها، روی نشانک ذخیره‌شده کلیک کنید.</li>
   <li>قیمت کل و هزینهٔ هر گیگابایت را در پنجرهٔ مقایسه ببینید. برای مقایسهٔ فهرست دیگری، آن فهرست را باز و نشانک را دوباره اجرا کنید.</li>
+  <li>با «دانلود CSV» می‌توانید فهرست مرتب‌شده را برای استفاده در اکسل ذخیره کنید.</li>
 </ol>
 <p>نشانک فقط کارت‌های همان صفحه را می‌خواند و اطلاعات را در مرورگر شما پردازش می‌کند.</p>
 
