@@ -1,0 +1,83 @@
+---
+const { downloadUrl } = Astro.props
+---
+<p><a class="btn" href={downloadUrl} download="daftaryar-fars-draft.zip">دانلود افزونهٔ پیش‌نویس</a></p>
+
+<h2>نصب در ویندوز</h2>
+<ol>
+  <li>
+    <strong>فایل دانلودشده را پیدا کنید.</strong>
+    دکمهٔ سبز بالا را بزنید. سپس در مرورگر، کلید <kbd>Ctrl</kbd> را نگه دارید و <kbd>J</kbd> را بزنید.
+    کنار دانلود تازه، علامت پوشه یا <bdi lang="en">Show in folder</bdi> (نمایش در پوشه) را بزنید.
+  </li>
+  <li>
+    <strong>فایل را از حالت فشرده خارج کنید.</strong>
+    در پنجرهٔ پوشه، روی فایل <bdi>daftaryar-fars-draft.zip</bdi> راست‌کلیک کنید.
+    <bdi lang="en">Extract All…</bdi> (استخراج همه) و سپس <bdi lang="en">Extract</bdi> (استخراج) را بزنید.
+    پوشهٔ تازه را همان‌جا نگه دارید، چون مرورگر از فایل‌های داخل آن استفاده می‌کند.
+  </li>
+  <li>
+    <strong>صفحهٔ افزونه‌های مرورگر را باز کنید.</strong>
+    یکی از دکمه‌های «کپی نشانی» را بر اساس مرورگری که استفاده می‌کنید بزنید.
+    یک زبانهٔ تازه باز کنید، در نوار نشانیِ بالای مرورگر راست‌کلیک کنید، «چسباندن» یا <bdi lang="en">Paste</bdi> را بزنید و کلید <kbd>Enter</kbd> را فشار دهید.
+    <div class="browser-addresses">
+      <div>
+        <strong>گوگل کروم</strong>
+        <code dir="ltr">chrome://extensions</code>
+        <button type="button" class="btn" data-copy-browser="chrome://extensions" hidden>کپی نشانی کروم</button>
+      </div>
+      <div>
+        <strong>مایکروسافت اِج</strong>
+        <code dir="ltr">edge://extensions</code>
+        <button type="button" class="btn" data-copy-browser="edge://extensions" hidden>کپی نشانی اِج</button>
+      </div>
+      <span class="copy-status" role="status" id="fars-draft-copy-status"></span>
+    </div>
+  </li>
+  <li>
+    <strong>افزونه را اضافه کنید.</strong>
+    کلید کنار <bdi lang="en">Developer mode</bdi> (حالت توسعه‌دهنده) را روشن کنید.
+    در کروم معمولاً آن را بالای سمت راست صفحه و در اِج در ستون کناری می‌بینید.
+    حالا دکمهٔ <bdi lang="en">Load unpacked</bdi> (بارگیری از پوشه) را بزنید.
+    به پوشهٔ <bdi lang="en">Downloads</bdi> (دانلودها) بروید و پوشه‌ای را که از فایل فشرده بیرون آوردید باز کنید.
+    اگر یک پوشهٔ دیگر به نام <bdi>daftaryar-fars-draft</bdi> داخلش بود، آن را هم باز کنید.
+    در پایان <bdi lang="en">Select Folder</bdi> (انتخاب پوشه) را بزنید.
+    وقتی «دفتر یار | پیش‌نویس نمون‌برگ فارس» در فهرست افزونه‌ها ظاهر شد، نصب انجام شده است.
+  </li>
+</ol>
+
+<h2>چطور پیش‌نویس بگیرم؟</h2>
+<p>نمون‌برگ فارس را در همان مرورگر باز کنید. پایین صفحه سمت چپ، در کادر «دفتر یار · پیش‌نویس فرم»، «باز کردن» و بعد «شروع ذخیرهٔ خودکار» را بزنید. با وارد کردن اطلاعات، زمان آخرین ذخیره در همان کادر دیده می‌شود. برای هر نمون‌برگ تازه این کار را انجام دهید.</p>
+<p>اگر فرم از قبل باز بوده و کادر دیده نمی‌شود، زمانی که اطلاعات ذخیره‌نشده‌ای در صفحه ندارید یک بار صفحه را با کلید <kbd>F5</kbd> تازه کنید.</p>
+
+<h2>چطور اطلاعات را برگردانم؟</h2>
+<ul>
+  <li><strong>فیلدهای فرم</strong> — همان نشانیِ فرم را دوباره در همان مرورگر باز کنید. در کادر دفتر یار، «باز کردن» و بعد «بازیابی فیلدهای فرم» را بزنید.</li>
+  <li><strong>ردیف‌های جدول</strong> — اول بررسی کنید ردیف موردنظر قبلاً در جدول ثبت شده یا نه. اگر در جدول نیست، «اضافه به لیست» و بعد «پیش‌نویس‌های این جدول» را بزنید. ردیف را از روی شماره و زمان ذخیره انتخاب کنید، اطلاعات را بررسی کنید و دکمهٔ «اضافه» خود فرم را بزنید.</li>
+</ul>
+<p class="note">پیش‌نویس در همان مرورگر و روی همان رایانه می‌ماند. فایل‌های پیوست را دوباره انتخاب کنید. پس از اینکه سامانه ارسال را تأیید کرد، در کادر دفتر یار «حذف پیش‌نویس و توقف» را بزنید، به‌ویژه اگر رایانه مشترک است.</p>
+
+<style>
+  li + li { margin-block-start: 0.8rem; }
+  .browser-addresses { margin-block: 0.7rem; }
+  .browser-addresses > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin-block: 0.4rem; }
+  .browser-addresses button[hidden] { display: none; }
+  .copy-status { display: block; }
+</style>
+
+<script>
+  const status = document.getElementById('fars-draft-copy-status')
+  if (status && navigator.clipboard?.writeText) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-browser]')) {
+      button.hidden = false
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copyBrowser ?? '')
+          status.textContent = 'نشانی کپی شد. آن را در نوار نشانی مرورگر بچسبانید.'
+        } catch {
+          status.textContent = 'کپی نشد. نشانی را از کنار دکمه بخوانید و در نوار نشانی مرورگر بنویسید.'
+        }
+      })
+    }
+  }
+</script>
