@@ -1,0 +1,43 @@
+---
+const { src } = Astro.props
+---
+<div class="reading-actions">
+  <a href={src} download="daftaryar-reading-tracker.html" class="btn">دانلود ابزار آفلاین</a>
+  <a href={src}>باز کردن در صفحهٔ جداگانه</a>
+</div>
+<iframe id="reading-tracker-frame" title="ابزار برنامه‌ریزی و پیگیری مطالعه" src={src}></iframe>
+
+<style>
+  .reading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-block: 16px;
+  }
+  iframe {
+    display: block;
+    width: 100%;
+    height: 36rem;
+    border: 1px solid #c3d6cf;
+    border-radius: 16px;
+    margin-block: 12px;
+  }
+</style>
+
+<script>
+  const frame = document.querySelector<HTMLIFrameElement>('#reading-tracker-frame')
+  if (frame) {
+    const observer = new ResizeObserver(([entry]) => {
+      frame.style.height = `${Math.ceil(entry.borderBoxSize[0].blockSize) + 2}px`
+    })
+    const observeWidget = () => {
+      const body = frame.contentDocument?.body
+      if (!body) return
+      observer.disconnect()
+      observer.observe(body, { box: 'border-box' })
+    }
+    frame.addEventListener('load', observeWidget)
+    if (frame.contentDocument?.readyState === 'complete') observeWidget()
+  }
+</script>

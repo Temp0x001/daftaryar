@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>پیگیری مطالعه | دفتریار</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --surface: #fff;
+      --canvas: #edf5f2;
+      --line: #c3d6cf;
+      --ink: #17354a;
+      --muted: #45636d;
+      --accent: #096b60;
+      --button: #096b60;
+      --button-text: #fff;
+      --error: #a42e31;
+      font: 100%/1.65 Tahoma, 'Segoe UI', sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --surface: #182b30;
+        --canvas: #112226;
+        --line: #4a6467;
+        --ink: #eff8f5;
+        --muted: #b7cfca;
+        --accent: #8de0cd;
+        --button: #8de0cd;
+        --button-text: #112226;
+        --error: #ffafb2;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    main { max-width: 62rem; margin-inline: auto; padding: clamp(.85rem, 3vw, 2rem); }
+    header { margin-block-end: 1.15rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.45rem, 3.5vw, 2.15rem); }
+    h2 { font-size: 1.12rem; margin-block-end: .8rem; }
+    header p, footer p, .hint, dt { color: var(--muted); }
+    .layout { display: grid; gap: .85rem; align-items: start; }
+    .progress-card { min-width: 0; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(.85rem, 2.5vw, 1.25rem); }
+    @media (min-width: 45rem) {
+      .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+      .layout:has(.progress-card[hidden]) { grid-template-columns: minmax(0, 26rem); }
+    }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: .9rem; font-weight: 700; }
+    input { width: 100%; margin-block-start: .25rem; }
+    input, button {
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: .55rem;
+      font: inherit;
+      min-height: 2.75rem;
+      padding: .35rem .65rem;
+    }
+    input[aria-invalid="true"] { border-color: var(--error); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button { cursor: pointer; font-weight: 700; font-size: .9rem; }
+    button:hover { border-color: var(--accent); }
+    .primary { color: var(--button-text); background: var(--button); border-color: var(--button); }
+    .actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-block-start: .8rem; }
+    .error { color: var(--error); font-size: .875rem; }
+    .error:not(:empty), .hint:not(:empty) { margin-block-start: .4rem; }
+    .hint { font-size: .875rem; }
+    .progress-label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+    .progress-label strong { color: var(--accent); }
+    progress { width: 100%; height: .75rem; accent-color: var(--accent); display: block; margin-block: .4rem .8rem; }
+    dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin: .65rem 0 .85rem; }
+    dl div { background: var(--canvas); border-radius: .6rem; padding: .4rem .6rem; }
+    dt { font-size: .875rem; }
+    dd { margin: 0; font-weight: 700; }
+    #book-name { overflow-wrap: anywhere; }
+    footer { margin-block-start: 1rem; font-size: .875rem; }
+    footer .actions { margin-block-start: .5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>پیگیری مطالعه</h1>
+      <p>برای تمام‌کردن کتاب برنامه بریزید و پیشرفتتان را با هدف روزانه بسنجید.</p>
+    </header>
+    <noscript><p class="error">برای استفاده از ابزار، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+    <div class="layout" hidden>
+      <section class="panel" aria-labelledby="plan-heading">
+        <h2 id="plan-heading">برنامهٔ مطالعه</h2>
+        <form id="plan-form" novalidate>
+          <div class="fields">
+            <label class="full">نام کتاب <span class="hint">(اختیاری)</span>
+              <input id="title" type="text" maxlength="120">
+            </label>
+            <label>تعداد صفحات
+              <input id="pages" type="text" inputmode="numeric" maxlength="12" required aria-describedby="plan-error">
+            </label>
+            <label>مهلت (روز)
+              <input id="days" type="text" inputmode="numeric" maxlength="12" required aria-describedby="plan-error">
+            </label>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary">ذخیرهٔ برنامه</button>
+            <button type="button" id="reset" hidden>حذف برنامه</button>
+          </div>
+          <p id="plan-error" class="error" role="alert"></p>
+        </form>
+      </section>
+      <section class="panel progress-card" aria-labelledby="progress-heading" hidden>
+        <h2 id="progress-heading" tabindex="-1">پیشرفت مطالعه<span id="book-name"></span></h2>
+        <div class="progress-label">
+          <span id="page-count"></span>
+          <strong id="percent"></strong>
+        </div>
+        <progress id="progress-bar" aria-label="صفحات خوانده‌شده"></progress>
+        <p id="assessment"></p>
+        <p id="projection" class="hint"></p>
+        <dl>
+          <div><dt>میانگین برنامه</dt><dd id="daily-goal"></dd></div>
+          <div><dt>هدف تا پایان روز ثبت‌شده</dt><dd id="target"></dd></div>
+          <div><dt>صفحات باقی‌مانده</dt><dd id="remaining"></dd></div>
+          <div><dt>برای رسیدن به مهلت</dt><dd id="catchup"></dd></div>
+        </dl>
+        <form id="progress-form" novalidate>
+          <div class="fields">
+            <label>شمارهٔ روز
+              <input id="day" type="text" inputmode="numeric" maxlength="12" required aria-describedby="progress-error">
+            </label>
+            <label>صفحات خوانده‌شده
+              <input id="read" type="text" inputmode="numeric" maxlength="12" required aria-describedby="progress-error">
+            </label>
+          </div>
+          <div class="actions"><button type="submit" class="primary">ثبت پیشرفت</button></div>
+          <p id="progress-error" class="error" role="alert"></p>
+        </form>
+      </section>
+    </div>
+    <footer hidden>
+      <p>برنامه و پیشرفت در همین مرورگر ذخیره می‌شوند. برای انتقال به دستگاه دیگر یا نسخهٔ آفلاین، از فایل پشتیبان استفاده کنید.</p>
+      <div class="actions">
+        <button type="button" id="export" hidden>دانلود پشتیبان</button>
+        <button type="button" id="import">بازیابی پشتیبان</button>
+        <input id="backup" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="notice" class="hint" role="status"></p>
+      <p id="storage-warning" class="error" role="status"></p>
+    </footer>
+  </main>
+  <script>
+    'use strict';
+    const storageKey = 'daftaryar-reading-tracker-v1';
+    const maxPages = 1_000_000;
+    const maxDays = 10_000;
+    const byId = id => document.getElementById(id);
+    const format = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
+    const number = value => format.format(value);
+    const pageRate = value => value < 0.01 ? 'کمتر از ۰٫۰۱ صفحه در روز' : `${number(value)} صفحه در روز`;
+    const planForm = byId('plan-form');
+    const progressForm = byId('progress-form');
+    const progressCard = document.querySelector('.progress-card');
+    const backupInput = byId('backup');
+    let plan = null;
+    let suppressLegacy = false;
+
+    function parseInteger(text) {
+      const latin = text.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
+      return /^\d+$/.test(latin) ? Number(latin) : NaN;
+    }
+
+    function within(value, min, max) {
+      return Number.isInteger(value) && value >= min && value <= max;
+    }
+
+    function validPlan(value) {
+      return value && typeof value.title === 'string' && value.title.length <= 120 &&
+        within(value.pages, 1, maxPages) && within(value.days, 1, maxDays) &&
+        within(value.day, 0, maxDays) && within(value.read, 0, value.pages) &&
+        (value.day > 0 || value.read === 0);
+    }
+
+    function restorePlan() {
+      const stored = localStorage.getItem(storageKey);
+      if (stored !== null) {
+        suppressLegacy = true;
+        const value = JSON.parse(stored);
+        if (value === null || validPlan(value)) return value;
+        throw new Error('Invalid saved plan');
+      }
+      // The first version stored only the number of pages and the deadline.
+      const cookies = new Map(document.cookie.split(';').map(part => part.trim().split('=')));
+      const legacy = {
+        title: '', pages: Number(cookies.get('totalPages')), days: Number(cookies.get('remainingDays')), day: 0, read: 0
+      };
+      return validPlan(legacy) ? legacy : null;
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(plan));
+        byId('storage-warning').textContent = '';
+      } catch {
+        byId('storage-warning').textContent = 'مرورگر اجازهٔ ذخیره نمی‌دهد. برای نگه‌داشتن پیشرفت، فایل پشتیبان بگیرید.';
+      }
+    }
+
+    function resetErrors(form, messageId) {
+      byId(messageId).textContent = '';
+      form.querySelectorAll('[aria-invalid]').forEach(input => input.removeAttribute('aria-invalid'));
+    }
+
+    function inputError(id, messageId, message) {
+      const input = byId(id);
+      input.setAttribute('aria-invalid', 'true');
+      byId(messageId).textContent = message;
+      input.focus();
+    }
+
+    function syncFields() {
+      byId('title').value = plan?.title ?? '';
+      byId('pages').value = plan?.pages ?? '';
+      byId('days').value = plan?.days ?? '';
+      byId('day').value = plan ? Math.max(1, plan.day) : '';
+      byId('read').value = plan?.read ?? '';
+    }
+
+    function render() {
+      progressCard.hidden = byId('reset').hidden = byId('export').hidden = !plan;
+      if (!plan) return;
+      const { title, pages, days, day, read } = plan;
+      const left = pages - read;
+      const daysLeft = Math.max(0, days - day);
+      const target = Math.ceil(pages * Math.min(day, days) / days);
+      const difference = read - target;
+      const percent = read === pages ? 100 : Math.min(99, Math.floor(read * 100 / pages));
+      const progress = byId('progress-bar');
+      progress.max = pages;
+      progress.value = read;
+      byId('book-name').textContent = title ? ` · ${title}` : '';
+      byId('page-count').textContent = `${number(read)} از ${number(pages)} صفحه`;
+      byId('percent').textContent = `${number(percent)}٪`;
+      byId('daily-goal').textContent = pageRate(pages / days);
+      byId('target').textContent = day ? `${number(target)} صفحه` : '—';
+      byId('remaining').textContent = `${number(left)} صفحه`;
+      byId('catchup').textContent = !left ? 'کامل شد' : daysLeft ? pageRate(Math.ceil(left / daysLeft)) : 'مهلت به پایان رسیده';
+      let assessment = 'شمارهٔ روز و تعداد صفحاتی را که تا پایان آن روز خوانده‌اید ثبت کنید.';
+      let projection = '';
+      if (!left) {
+        assessment = 'مطالعهٔ کتاب کامل شد.';
+      } else if (day) {
+        if (difference > 0) assessment = `${number(difference)} صفحه جلوتر از برنامه‌اید.`;
+        else if (difference < 0) assessment = `${number(-difference)} صفحه از هدف عقب هستید.`;
+        else assessment = 'مطابق برنامه پیش می‌روید.';
+        if (read) {
+          const pace = read / day;
+          const projectedDays = Math.ceil(pages * day / read);
+          const timing = projectedDays - days;
+          const estimate = timing === 0 ? 'در مهلت تعیین‌شده' :
+            `${number(Math.abs(timing))} روز ${timing > 0 ? 'دیرتر' : 'زودتر'} از مهلت`;
+          projection = `با میانگین ${pageRate(pace)}، کتاب را ${estimate} تمام می‌کنید.`;
+        } else {
+          projection = 'برآورد زمان پایان پس از ثبت اولین صفحه نمایش داده می‌شود.';
+        }
+      }
+      byId('assessment').textContent = assessment;
+      byId('projection').textContent = projection;
+    }
+
+    function commit(message) {
+      persist();
+      syncFields();
+      render();
+      byId('notice').textContent = message;
+    }
+
+    planForm.addEventListener('submit', event => {
+      event.preventDefault();
+      resetErrors(planForm, 'plan-error');
+      const pages = parseInteger(byId('pages').value);
+      const days = parseInteger(byId('days').value);
+      if (!within(pages, Math.max(1, plan?.read ?? 0), maxPages)) {
+        const minimum = Math.max(1, plan?.read ?? 0);
+        inputError('pages', 'plan-error', `تعداد صفحات باید عددی صحیح بین ${number(minimum)} و ${number(maxPages)} باشد.`);
+        return;
+      }
+      if (!within(days, 1, maxDays)) {
+        inputError('days', 'plan-error', `مهلت باید عددی صحیح بین ۱ و ${number(maxDays)} روز باشد.`);
+        return;
+      }
+      const isNew = !plan;
+      const title = byId('title').value.trim();
+      plan = { title, pages, days, day: plan?.day ?? 0, read: plan?.read ?? 0 };
+      resetErrors(progressForm, 'progress-error');
+      commit('برنامه ثبت شد.');
+      if (isNew) byId('progress-heading').focus();
+    });
+
+    progressForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!plan) return;
+      resetErrors(progressForm, 'progress-error');
+      const day = parseInteger(byId('day').value);
+      const read = parseInteger(byId('read').value);
+      if (!within(day, 1, maxDays)) {
+        inputError('day', 'progress-error', `شمارهٔ روز باید عددی صحیح بین ۱ و ${number(maxDays)} باشد.`);
+        return;
+      }
+      if (!within(read, 0, plan.pages)) {
+        inputError('read', 'progress-error', `صفحات خوانده‌شده باید عددی صحیح بین صفر و ${number(plan.pages)} باشد.`);
+        return;
+      }
+      plan = { ...plan, day, read };
+      commit(`پیشرفت روز ${number(day)} ثبت شد. ${byId('assessment').textContent}`);
+    });
+
+    byId('reset').addEventListener('click', () => {
+      if (!window.confirm('برنامه و پیشرفت ثبت‌شده حذف شود؟')) return;
+      plan = null;
+      resetErrors(planForm, 'plan-error');
+      resetErrors(progressForm, 'progress-error');
+      commit('برنامه حذف شد.');
+      byId('title').focus();
+    });
+
+    byId('export').addEventListener('click', () => {
+      if (!plan) return;
+      const file = new Blob([JSON.stringify({ version: 1, plan }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'daftaryar-reading-backup.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    });
+
+    byId('import').addEventListener('click', () => backupInput.click());
+    backupInput.addEventListener('change', async () => {
+      const file = backupInput.files[0];
+      backupInput.value = '';
+      if (!file) return;
+      let restored;
+      try {
+        if (file.size > 16_384) throw new Error('Backup too large');
+        const value = JSON.parse(await file.text());
+        if (value?.version !== 1 || !validPlan(value.plan)) throw new Error('Invalid backup');
+        restored = value.plan;
+      } catch {
+        byId('notice').textContent = 'این فایل پشتیبان معتبر نیست.';
+        return;
+      }
+      if (plan && !window.confirm('برنامهٔ موجود با برنامهٔ فایل پشتیبان جایگزین شود؟')) return;
+      const { title, pages, days, day, read } = restored;
+      plan = { title, pages, days, day, read };
+      resetErrors(planForm, 'plan-error');
+      resetErrors(progressForm, 'progress-error');
+      commit('پشتیبان بازیابی شد.');
+    });
+
+    try {
+      plan = restorePlan();
+      if (plan && !suppressLegacy) persist();
+    } catch {
+      byId('storage-warning').textContent = 'برنامهٔ ذخیره‌شده خوانده نشد. می‌توانید برنامهٔ تازه‌ای بسازید یا فایل پشتیبان را بازیابی کنید.';
+    }
+    syncFields();
+    render();
+    document.querySelector('.layout').hidden = false;
+    document.querySelector('footer').hidden = false;
+  </script>
+</body>
+</html>
