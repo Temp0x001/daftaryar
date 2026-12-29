@@ -1,9 +1,11 @@
 ---
 order: 21
 category: 3
-title: "پر کردن فرم‌های آنلاین با کلیدهای صفحه‌کلید"
+title: "پر کردن سریع‌تر فرم‌های آنلاین با صفحه‌کلید"
 status: "تجربهٔ مدرسه"
 ---
+
+با چند کلید ساده می‌توانید در فرم‌های آنلاین سریع‌تر از یک بخش به بخش بعدی بروید و برای هر انتخاب سراغ ماوس نروید.
 
 ## با Tab به کادر بعدی بروید
 
@@ -21,3 +23,24 @@ status: "تجربهٔ مدرسه"
 
 اگر زدن حرف در آن فرم کار نکرد، فهرست را باز کنید و با کلیدهای جهت بالا و پایین به گزینهٔ دلخواه بروید.
 
+<div class="note">
+  <label for="keyboard-demo-rating">تمرین فهرست کشویی | ارزیابی</label>
+  <select id="keyboard-demo-rating" style="font: inherit; max-inline-size: 100%">
+    <option value="">انتخاب کنید</option>
+    <option value="good">خوب</option>
+    <option value="very-good">خیلی خوب</option>
+    <option value="acceptable">قابل قبول</option>
+  </select>
+</div>
+
+## با Tab به گزینه‌های تک‌انتخابی بروید
+
+گزینه‌های تک‌انتخابی (<bdi lang="en" dir="ltr">radio buttons</bdi>) همان دایره‌های کوچکی هستند که در هر گروه فقط یکی از آن‌ها را می‌توانید انتخاب کنید. با <kbd>Tab</kbd> به گروه برسید و با کلیدهای جهت بالا یا پایین بین گزینه‌ها جابه‌جا شوید. با <kbd>Space</kbd> هم می‌توانید گزینه‌ای را که روی آن هستید انتخاب کنید. <kbd>Tab</kbd> بعدی شما را به بخش بعد می‌برد.
+
+<fieldset>
+  <legend>تمرین گزینه‌های تک‌انتخابی | نوبت مدرسه</legend>
+  <div><label><input type="radio" name="keyboard-demo-shift" value="morning"> صبح</label></div>
+  <div><label><input type="radio" name="keyboard-demo-shift" value="afternoon"> بعدازظهر</label></div>
+</fieldset>
+
+در نمونهٔ بالا، از فهرست کشویی با <kbd>Tab</kbd> به گروه «نوبت مدرسه» بروید. با کلید جهت پایین «بعدازظهر» را انتخاب کنید و با <bdi dir="ltr"><kbd>Shift</kbd> + <kbd>Tab</kbd></bdi> به فهرست کشویی برگردید.
