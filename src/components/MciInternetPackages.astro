@@ -1,0 +1,102 @@
+---
+const observedOn = '2026-12-29'
+const sourceUrl = 'https://my.mci.ir/panel/packages/list/suggestion?filter=hamrahi_internet_fandom_filter'
+const number = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 })
+const observedDate = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'long', timeZone: 'Asia/Tehran' })
+  .format(new Date(observedOn))
+
+// Store the displayed prices in rials and use 1,000 MB per GB for comparison.
+type Offer = { mb: number; duration: number; rial: number; service?: boolean; note?: string }
+const groups: { title: string; unit: string; offers: Offer[]; open?: boolean }[] = [
+  {
+    title: 'بسته‌های چندروزه و بلندمدت',
+    open: true,
+    unit: 'روز',
+    offers: [
+      { mb: 96000, duration: 180, rial: 8668000, service: true },
+      { mb: 67000, duration: 120, rial: 5813000, service: true },
+      { mb: 30000, duration: 90, rial: 2557000, service: true },
+      { mb: 100000, duration: 30, rial: 7199000, service: true },
+      { mb: 90000, duration: 30, rial: 6839000, service: true, note: '۶ گیگابایت رزرو جداگانه، خارج از محاسبهٔ هزینهٔ هر گیگابایت' },
+      { mb: 80000, duration: 60, rial: 6666000, service: true },
+      { mb: 70000, duration: 30, rial: 5740000, service: true },
+      { mb: 65000, duration: 60, rial: 5659000, service: true },
+      { mb: 32000, duration: 30, rial: 3483000, service: true, note: 'تمدید خودکار حجمی و زمانی' },
+      { mb: 10000, duration: 3, rial: 596000, service: true },
+    ],
+  },
+  {
+    title: 'بسته‌های ساعتی',
+    unit: 'ساعت',
+    offers: [
+      { mb: 6000, duration: 3, rial: 240000 },
+      { mb: 4000, duration: 3, rial: 175000 },
+      { mb: 3000, duration: 2, rial: 149000 },
+      { mb: 2000, duration: 2, rial: 105000 },
+      { mb: 1000, duration: 1, rial: 70000 },
+      { mb: 800, duration: 1, rial: 60000 },
+      { mb: 400, duration: 1, rial: 35000 },
+      { mb: 250, duration: 1, rial: 27500 },
+      { mb: 100, duration: 1, rial: 16800 },
+    ],
+  },
+  {
+    title: 'بستهٔ شبانه',
+    unit: 'روز',
+    offers: [
+      { mb: 300000, duration: 30, rial: 4200000, note: 'فقط ساعت ۱ تا ۷ صبح' },
+    ],
+  },
+]
+
+const perGigabyte = (offer: Offer) => (offer.rial / 10) / (offer.mb / 1000)
+const volume = (mb: number) => mb >= 1000 ? `${number.format(mb / 1000)} گیگابایت` : `${number.format(mb)} مگابایت`
+---
+
+<div class="package-groups">
+  {groups.map(({ title, unit, offers, open }) => (
+    <details open={open}>
+      <summary>{title}</summary>
+      <ol aria-label={title}>
+        {[...offers].sort((a, b) => perGigabyte(a) - perGigabyte(b) || a.rial - b.rial).map(offer => (
+          <li>
+            <div class="package-name">
+              <strong>{volume(offer.mb)}</strong>
+              <span>{number.format(offer.duration)} {unit}</span>
+            </div>
+            <dl>
+              <div><dt>هر گیگابایت</dt><dd class="unit-price">{number.format(perGigabyte(offer))} تومان</dd></div>
+              <div><dt>قیمت کل</dt><dd>{number.format(offer.rial / 10)} تومان</dd></div>
+            </dl>
+            {(offer.note || offer.service) && (
+              <div class="package-note">{[offer.note, offer.service && 'همراه با اشتراک سرویس دیجیتال'].filter(Boolean).join(' · ')}</div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
+  ))}
+</div>
+
+<p class="source-note">
+  قیمت‌ها از فهرست بسته‌های پیشنهادی همراه‌من در <time datetime={observedOn}>{observedDate}</time> به تومان تبدیل شده‌اند.
+  قیمت و دسترسی هر بسته را برای سیم‌کارت خود در <a href={sourceUrl}>همراه‌من</a> بررسی کنید.
+</p>
+
+<style>
+  .package-groups { display: grid; gap: .75rem; margin-block: 1.25rem; }
+  details { border: 1px solid #dfe7e7; border-radius: 12px; }
+  summary { padding: .65rem 1rem; color: #08796f; cursor: pointer; font-weight: 750; }
+  summary:focus-visible { outline: 2px solid #08796f; outline-offset: 2px; border-radius: 12px; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { border-top: 1px solid #dfe7e7; padding: .65rem 1rem; }
+  .package-name { display: flex; gap: .5rem 1rem; align-items: baseline; flex-wrap: wrap; }
+  .package-name span, dt, .package-note { color: #546a79; font-size: .875rem; }
+  dl { display: flex; gap: .25rem 1.75rem; flex-wrap: wrap; margin: .25rem 0 0; }
+  dl div { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; }
+  dd { margin: 0; }
+  .unit-price { color: #08796f; font-weight: 750; }
+  .package-note { margin-top: .2rem; }
+  .source-note { font-size: .875rem; }
+  .source-note a { color: #08796f; text-decoration: underline; }
+</style>
